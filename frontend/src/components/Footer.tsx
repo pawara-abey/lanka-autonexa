@@ -2,12 +2,11 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  FolderGit2,
   Fuel,
-  Globe,
-  Mail,
+  Github,
   MapPin,
   MessageCircle,
-  Phone,
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
@@ -136,28 +135,24 @@ export const Footer: React.FC = () => {
                 <MessageCircle className="w-3.5 h-3.5" />
               </a>
               <a
-                href="#portal"
-                onClick={(e) => e.preventDefault()}
-                aria-label="Portal"
+                href="https://github.com/pawara-abey/lanka-autonexa"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Repository"
+                title="GitHub Repository: lanka-autonexa"
                 className="w-8 h-8 rounded-lg bg-[#13294B] hover:bg-[#2563EB] text-slate-300 hover:text-white flex items-center justify-center transition"
               >
-                <Globe className="w-3.5 h-3.5" />
+                <FolderGit2 className="w-3.5 h-3.5" />
               </a>
               <a
-                href="#mail"
-                onClick={(e) => e.preventDefault()}
-                aria-label="Email"
+                href="https://github.com/pawara-abey"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Profile"
+                title="GitHub Profile: pawara-abey"
                 className="w-8 h-8 rounded-lg bg-[#13294B] hover:bg-[#2563EB] text-slate-300 hover:text-white flex items-center justify-center transition"
               >
-                <Mail className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="#support"
-                onClick={(e) => e.preventDefault()}
-                aria-label="Support Line"
-                className="w-8 h-8 rounded-lg bg-[#13294B] hover:bg-[#2563EB] text-slate-300 hover:text-white flex items-center justify-center transition"
-              >
-                <Phone className="w-3.5 h-3.5" />
+                <Github className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
