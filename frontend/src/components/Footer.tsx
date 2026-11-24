@@ -4,7 +4,7 @@ import {
   CheckCircle2,
   FolderGit2,
   Fuel,
-  Github,
+  GitBranch,
   MapPin,
   MessageCircle,
   ShieldCheck,
@@ -152,7 +152,7 @@ export const Footer: React.FC = () => {
                 title="GitHub Profile: pawara-abey"
                 className="w-8 h-8 rounded-lg bg-[#13294B] hover:bg-[#2563EB] text-slate-300 hover:text-white flex items-center justify-center transition"
               >
-                <Github className="w-3.5 h-3.5" />
+                <GitBranch className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
