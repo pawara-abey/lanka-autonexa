@@ -21,6 +21,7 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
+  Star,
   Wrench,
 } from 'lucide-react';
 import { Footer } from '../components/Footer';
@@ -60,6 +61,13 @@ interface FuelPreset {
   litres: string;
   rate: string;
   gaugeAngle: number;
+}
+
+interface RewardTier {
+  id: string;
+  name: string;
+  desc: string;
+  bannerClass: string;
 }
 
 const STATION_STATS = [
@@ -105,6 +113,33 @@ const FUEL_PRESETS: FuelPreset[] = [
   { id: 'p92', label: 'Petrol 92', litres: '40.00', rate: 'LKR 371 / L', gaugeAngle: 32 },
   { id: 'p95', label: 'Petrol 95', litres: '25.50', rate: 'LKR 435 / L', gaugeAngle: 8 },
   { id: 'diesel', label: 'Auto Diesel', litres: '55.00', rate: 'LKR 317 / L', gaugeAngle: 52 },
+];
+
+const REWARD_TIERS: RewardTier[] = [
+  {
+    id: 'bronze',
+    name: 'Bronze',
+    desc: 'Every member starts here and earns points from the first paid bill.',
+    bannerClass: 'from-[#9A3412] via-[#C2410C] to-[#F97316]',
+  },
+  {
+    id: 'silver',
+    name: 'Silver',
+    desc: 'Reached as your lifetime points grow with regular visits.',
+    bannerClass: 'from-[#475569] via-[#94A3B8] to-[#CBD5E1]',
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    desc: 'For our loyal regulars — keep servicing and climbing.',
+    bannerClass: 'from-[#B45309] via-[#D97706] to-[#FACC15]',
+  },
+  {
+    id: 'platinum',
+    name: 'Platinum',
+    desc: 'Our top tier for the most dedicated Lanka AutoNexa drivers.',
+    bannerClass: 'from-[#1E3A8A] via-[#2563EB] to-[#38BDF8]',
+  },
 ];
 
 const CAR_NEEDS: CarNeedOption[] = [
@@ -301,6 +336,7 @@ export const HomePage: React.FC = () => {
   const [selectedNeedId, setSelectedNeedId] = useState<string>('due-service');
   const [imgFailed, setImgFailed] = useState<boolean>(false);
   const [fuelPresetId, setFuelPresetId] = useState<string>('p92');
+  const [selectedTierId, setSelectedTierId] = useState<string>('gold');
   const [activeTab, setActiveTab] = useState<string>('fuel');
 
   const selectedNeed = CAR_NEEDS.find((n) => n.id === selectedNeedId) || CAR_NEEDS[0];
@@ -375,11 +411,11 @@ export const HomePage: React.FC = () => {
               Fuel 24/7
             </a>
             <a
-              href="#workflows"
-              onClick={(e) => scrollToSection(e, 'workflows')}
+              href="#rewards"
+              onClick={(e) => scrollToSection(e, 'rewards')}
               className="hover:text-white transition"
             >
-              Workflows
+              Rewards
             </a>
             <a
               href="#modules"
@@ -791,7 +827,6 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Interactive Pump Dispenser Frame */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div className="flex flex-wrap justify-center gap-2 mb-4">
                 {FUEL_PRESETS.map((preset) => {
@@ -833,7 +868,6 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Gauge Arc */}
                   <div className="mt-4 rounded-2xl bg-[#0B192C]/80 border border-white/10 p-3.5">
                     <div className="relative h-14 flex items-end justify-center overflow-hidden">
                       <div className="w-28 h-28 rounded-full border-[10px] border-t-[#60A5FA] border-r-[#38BDF8] border-b-white/15 border-l-[#2563EB] translate-y-14" />
@@ -849,7 +883,6 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Nozzle Hose Accent */}
                   <div className="mt-4 flex items-center justify-between text-[11px] text-blue-100">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                       <Fuel className="w-3.5 h-3.5" />
@@ -879,6 +912,81 @@ export const HomePage: React.FC = () => {
                 </Link>
               </MagneticWrapper>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Lanka AutoNexa Rewards Tier Cards */}
+      <section
+        id="rewards"
+        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#60A5FA]">
+              Lanka AutoNexa Rewards
+            </div>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Service more, save more
+            </h2>
+            <div className="w-10 h-1 rounded-full bg-[#2563EB] mx-auto" />
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+              Earn points on every paid bill, redeem them against your next one, and climb the tiers as your lifetime points grow.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {REWARD_TIERS.map((tier) => {
+              const isSelected = tier.id === selectedTierId;
+              return (
+                <MagneticWrapper
+                  key={tier.id}
+                  strength={0.08}
+                  maxPull={7}
+                  damping={0.07}
+                  className="h-full"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTierId(tier.id)}
+                    className={
+                      'w-full h-full text-left rounded-3xl bg-[#13294B] border overflow-hidden flex flex-col justify-between transition cursor-pointer shadow-xl ' +
+                      (isSelected
+                        ? 'border-[#2563EB] ring-2 ring-[#2563EB]/40'
+                        : 'border-white/10 hover:border-white/25')
+                    }
+                  >
+                    <div
+                      className={`h-36 w-full bg-gradient-to-br ${tier.bannerClass} p-4 flex flex-col justify-between relative overflow-hidden`}
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90">
+                        <span>MEMBER CARD</span>
+                        <Star className="w-4 h-4 text-white/90" />
+                      </div>
+                      <div className="font-heading text-2xl font-extrabold text-white drop-shadow-xs">
+                        {tier.name}
+                      </div>
+                    </div>
+
+                    <div className="p-4 text-xs text-slate-300 leading-relaxed flex-1 flex items-start">
+                      {tier.desc}
+                    </div>
+                  </button>
+                </MagneticWrapper>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center pt-1">
+            <MagneticWrapper strength={0.16} maxPull={11} damping={0.08}>
+              <Link
+                to="/register"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-lg shadow-[#2563EB]/30"
+              >
+                <span>Join free &amp; start earning</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </MagneticWrapper>
           </div>
         </div>
       </section>
