@@ -26,7 +26,9 @@ import {
 } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { MagneticWrapper } from '../components/MagneticWrapper';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface FeatureHighlight {
   id: string;
@@ -98,9 +100,9 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Toyota',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <ellipse cx="24" cy="18" rx="20" ry="12" stroke="#60A5FA" strokeWidth="2.4" />
-        <ellipse cx="24" cy="18" rx="7.5" ry="12" stroke="#93C5FD" strokeWidth="2.2" />
-        <ellipse cx="24" cy="12.5" rx="14.5" ry="4.5" stroke="#60A5FA" strokeWidth="2.2" />
+        <ellipse cx="24" cy="18" rx="20" ry="12" stroke="#2563EB" strokeWidth="2.4" />
+        <ellipse cx="24" cy="18" rx="7.5" ry="12" stroke="#60A5FA" strokeWidth="2.2" />
+        <ellipse cx="24" cy="12.5" rx="14.5" ry="4.5" stroke="#2563EB" strokeWidth="2.2" />
       </svg>
     ),
   },
@@ -109,18 +111,10 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Honda',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <rect
-          x="6"
-          y="5"
-          width="36"
-          height="26"
-          rx="6"
-          stroke="#60A5FA"
-          strokeWidth="2.3"
-        />
+        <rect x="6" y="5" width="36" height="26" rx="6" stroke="#2563EB" strokeWidth="2.3" />
         <path
           d="M15 11V25M33 11V25M15 18H33M27 18C30.5 18 33 20.8 33 25"
-          stroke="#93C5FD"
+          stroke="#60A5FA"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
@@ -132,15 +126,15 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Nissan',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <circle cx="24" cy="18" r="12" stroke="#93C5FD" strokeWidth="2.3" />
+        <circle cx="24" cy="18" r="12" stroke="#60A5FA" strokeWidth="2.3" />
         <rect
           x="7"
           y="13.5"
           width="34"
           height="9"
           rx="2"
-          fill="#091526"
-          stroke="#60A5FA"
+          fill="#0B192C"
+          stroke="#2563EB"
           strokeWidth="2"
         />
         <text
@@ -164,7 +158,7 @@ const SL_BRANDS: ServiceBrand[] = [
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
         <path
           d="M34 9L16 18.5L29 20.5L14 28.5"
-          stroke="#38BDF8"
+          stroke="#2563EB"
           strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -177,8 +171,8 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Mitsubishi',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <polygon points="24,5 29.5,15.5 24,25.5 18.5,15.5" fill="#60A5FA" />
-        <polygon points="13,26 18.5,16.5 24,26 18.5,33" fill="#93C5FD" />
+        <polygon points="24,5 29.5,15.5 24,25.5 18.5,15.5" fill="#2563EB" />
+        <polygon points="13,26 18.5,16.5 24,26 18.5,33" fill="#60A5FA" />
         <polygon points="35,26 29.5,16.5 24,26 29.5,33" fill="#38BDF8" />
       </svg>
     ),
@@ -188,10 +182,10 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Hyundai',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <ellipse cx="24" cy="18" rx="19" ry="12.5" stroke="#60A5FA" strokeWidth="2.3" />
+        <ellipse cx="24" cy="18" rx="19" ry="12.5" stroke="#2563EB" strokeWidth="2.3" />
         <path
           d="M16 11L28 25M32 11L20 25M17 18H31"
-          stroke="#93C5FD"
+          stroke="#60A5FA"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
@@ -203,20 +197,12 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Kia',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <rect
-          x="5"
-          y="7"
-          width="38"
-          height="22"
-          rx="11"
-          stroke="#60A5FA"
-          strokeWidth="2.2"
-        />
+        <rect x="5" y="7" width="38" height="22" rx="11" stroke="#2563EB" strokeWidth="2.2" />
         <text
           x="24"
           y="21.5"
           textAnchor="middle"
-          fill="#FFFFFF"
+          fill="#2563EB"
           fontSize="10.5"
           fontWeight="900"
           letterSpacing="1.5"
@@ -231,10 +217,10 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Mazda',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <ellipse cx="24" cy="18" rx="18" ry="12" stroke="#60A5FA" strokeWidth="2.3" />
+        <ellipse cx="24" cy="18" rx="18" ry="12" stroke="#2563EB" strokeWidth="2.3" />
         <path
           d="M12 22C16 13 21 12 24 18C27 12 32 13 36 22"
-          stroke="#93C5FD"
+          stroke="#60A5FA"
           strokeWidth="2.4"
           strokeLinecap="round"
         />
@@ -246,12 +232,12 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'BMW',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <circle cx="24" cy="18" r="13.5" stroke="#93C5FD" strokeWidth="2.4" />
+        <circle cx="24" cy="18" r="13.5" stroke="#2563EB" strokeWidth="2.4" />
         <circle cx="24" cy="18" r="9.2" stroke="#60A5FA" strokeWidth="1.6" />
-        <path d="M24 8.8A9.2 9.2 0 0 1 33.2 18H24V8.8Z" fill="#38BDF8" />
-        <path d="M14.8 18A9.2 9.2 0 0 1 24 8.8V18H14.8Z" fill="#1E293B" />
-        <path d="M24 27.2A9.2 9.2 0 0 1 14.8 18H24V27.2Z" fill="#38BDF8" />
-        <path d="M33.2 18A9.2 9.2 0 0 1 24 27.2V18H33.2Z" fill="#1E293B" />
+        <path d="M24 8.8A9.2 9.2 0 0 1 33.2 18H24V8.8Z" fill="#2563EB" />
+        <path d="M14.8 18A9.2 9.2 0 0 1 24 8.8V18H14.8Z" fill="#93C5FD" />
+        <path d="M24 27.2A9.2 9.2 0 0 1 14.8 18H24V27.2Z" fill="#2563EB" />
+        <path d="M33.2 18A9.2 9.2 0 0 1 24 27.2V18H33.2Z" fill="#93C5FD" />
       </svg>
     ),
   },
@@ -260,7 +246,7 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Mercedes-Benz',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <circle cx="24" cy="18" r="13.5" stroke="#93C5FD" strokeWidth="2.3" />
+        <circle cx="24" cy="18" r="13.5" stroke="#2563EB" strokeWidth="2.3" />
         <path
           d="M24 4.5V18M24 18L12.5 25.5M24 18L35.5 25.5"
           stroke="#60A5FA"
@@ -275,9 +261,9 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Audi',
     renderLogo: () => (
       <svg viewBox="0 0 54 36" className="w-12 h-8" fill="none">
-        <circle cx="14" cy="18" r="7" stroke="#93C5FD" strokeWidth="2" />
+        <circle cx="14" cy="18" r="7" stroke="#2563EB" strokeWidth="2" />
         <circle cx="23" cy="18" r="7" stroke="#60A5FA" strokeWidth="2" />
-        <circle cx="32" cy="18" r="7" stroke="#93C5FD" strokeWidth="2" />
+        <circle cx="32" cy="18" r="7" stroke="#2563EB" strokeWidth="2" />
         <circle cx="41" cy="18" r="7" stroke="#60A5FA" strokeWidth="2" />
       </svg>
     ),
@@ -287,10 +273,10 @@ const SL_BRANDS: ServiceBrand[] = [
     name: 'Volkswagen',
     renderLogo: () => (
       <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
-        <circle cx="24" cy="18" r="13.5" stroke="#60A5FA" strokeWidth="2.3" />
+        <circle cx="24" cy="18" r="13.5" stroke="#2563EB" strokeWidth="2.3" />
         <path
           d="M15.5 11.5L21 24.5L24 17.5L27 24.5L32.5 11.5M17.5 11.5L24 26L30.5 11.5"
-          stroke="#93C5FD"
+          stroke="#60A5FA"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -304,22 +290,22 @@ const FUEL_FEATURES = [
   {
     title: 'Open 24 hours',
     desc: 'Day or night, every day of the year.',
-    icon: <Clock className="w-4 h-4 text-[#60A5FA]" />,
+    icon: <Clock className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />,
   },
   {
     title: 'Petrol & diesel',
     desc: 'Digital pumps with accurate metering.',
-    icon: <Fuel className="w-4 h-4 text-[#60A5FA]" />,
+    icon: <Fuel className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />,
   },
   {
     title: 'National Fuel Pass',
     desc: 'Accepted at every pump; attendants check your quota.',
-    icon: <QrCode className="w-4 h-4 text-[#60A5FA]" />,
+    icon: <QrCode className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />,
   },
   {
     title: 'Workshop next door',
     desc: 'Fuel up while your car is serviced on the same site.',
-    icon: <Wrench className="w-4 h-4 text-[#60A5FA]" />,
+    icon: <Wrench className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />,
   },
 ];
 
@@ -547,6 +533,9 @@ const MODULES = [
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+
   const [selectedNeedId, setSelectedNeedId] = useState<string>('due-service');
   const [imgFailed, setImgFailed] = useState<boolean>(false);
   const [fuelPresetId, setFuelPresetId] = useState<string>('p92');
@@ -572,7 +561,11 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+    <div
+      className={`min-h-screen flex flex-col transition-colors duration-300 ${
+        isDark ? 'bg-[#060E1A] text-white' : 'bg-[#F8FAFC] text-[#0F172A]'
+      }`}
+    >
       <style>{`
         @keyframes autonexaMarqueeRtl {
           0% {
@@ -603,57 +596,82 @@ export const HomePage: React.FC = () => {
       `}</style>
 
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#0B192C]/95 backdrop-blur-md text-white border-b border-white/10">
+      <header
+        className={`sticky top-0 z-30 backdrop-blur-md border-b transition-colors duration-300 ${
+          isDark
+            ? 'bg-[#0B192C]/95 text-white border-white/10'
+            : 'bg-white/95 text-[#0B192C] border-slate-200 shadow-2xs'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white font-heading font-extrabold text-sm flex items-center justify-center shadow-sm shadow-[#2563EB]/30 group-hover:scale-105 transition">
               LA
             </div>
             <div className="leading-tight">
-              <div className="font-heading text-sm font-extrabold tracking-wide text-white">
+              <div
+                className={`font-heading text-sm font-extrabold tracking-wide ${
+                  isDark ? 'text-white' : 'text-[#0B192C]'
+                }`}
+              >
                 LANKA AUTONEXA
               </div>
-              <div className="text-[10px] text-[#93C5FD] font-medium hidden sm:block">
+              <div
+                className={`text-[10px] font-medium hidden sm:block ${
+                  isDark ? 'text-[#93C5FD]' : 'text-[#2563EB]'
+                }`}
+              >
                 Automotive &amp; Fuel Station Suite
               </div>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+          <nav
+            className={`hidden md:flex items-center gap-6 text-xs font-semibold ${
+              isDark ? 'text-slate-300' : 'text-slate-600'
+            }`}
+          >
             <a
               href="#car-needs"
               onClick={(e) => scrollToSection(e, 'car-needs')}
-              className="hover:text-white transition"
+              className={`transition ${isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'}`}
             >
               Services
             </a>
             <a
               href="#fuel-station"
               onClick={(e) => scrollToSection(e, 'fuel-station')}
-              className="hover:text-white transition"
+              className={`transition ${isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'}`}
             >
               Fuel 24/7
             </a>
             <a
               href="#brands"
               onClick={(e) => scrollToSection(e, 'brands')}
-              className="hover:text-white transition"
+              className={`transition ${isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'}`}
             >
               Brands
             </a>
             <a
               href="#rewards"
               onClick={(e) => scrollToSection(e, 'rewards')}
-              className="hover:text-white transition"
+              className={`transition ${isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'}`}
             >
               Rewards
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher />
             {user?.role && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#13294B] text-[#93C5FD] border border-white/10">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
+              <span
+                className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border ${
+                  isDark
+                    ? 'bg-[#13294B] text-[#93C5FD] border-white/10'
+                    : 'bg-blue-50 text-[#1D4ED8] border-blue-200'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
                 {user.role}
               </span>
             )}
@@ -671,31 +689,50 @@ export const HomePage: React.FC = () => {
       </header>
 
       {/* Editorial Bento Hero Section */}
-      <section className="bg-[#0B192C] text-white relative overflow-hidden">
+      <section
+        className={`relative overflow-hidden transition-colors duration-300 ${
+          isDark ? 'bg-[#0B192C] text-white' : 'bg-white text-[#0F172A] border-b border-slate-200'
+        }`}
+      >
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{
-            backgroundImage:
-              'linear-gradient(to right, #93C5FD 1px, transparent 1px), linear-gradient(to bottom, #93C5FD 1px, transparent 1px)',
+            backgroundImage: isDark
+              ? 'linear-gradient(to right, #93C5FD 1px, transparent 1px), linear-gradient(to bottom, #93C5FD 1px, transparent 1px)'
+              : 'linear-gradient(to right, #2563EB 1px, transparent 1px), linear-gradient(to bottom, #2563EB 1px, transparent 1px)',
             backgroundSize: '48px 48px',
           }}
         />
-        <div className="pointer-events-none absolute -top-28 right-12 w-96 h-96 rounded-full bg-[#2563EB]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-10 w-80 h-80 rounded-full bg-[#1D4ED8]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -top-28 right-12 w-96 h-96 rounded-full bg-[#2563EB]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-10 w-80 h-80 rounded-full bg-[#1D4ED8]/15 blur-3xl" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#13294B] border border-[#2563EB]/40 text-[#93C5FD] text-[11px] font-bold tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
+            <div
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase border ${
+                isDark
+                  ? 'bg-[#13294B] border-[#2563EB]/40 text-[#93C5FD]'
+                  : 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
               <span>Service Centre &bull; Fuel Station &bull; Colombo</span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl xl:text-[3.35rem] font-extrabold text-white leading-[1.08] tracking-tight">
+            <h1
+              className={`font-heading text-4xl sm:text-5xl xl:text-[3.35rem] font-extrabold leading-[1.08] tracking-tight ${
+                isDark ? 'text-white' : 'text-[#0B192C]'
+              }`}
+            >
               Expert car care,{' '}
-              <span className="text-[#60A5FA]">booked in minutes.</span>
+              <span className="text-[#2563EB] dark:text-[#60A5FA]">booked in minutes.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+            <p
+              className={`text-sm sm:text-base leading-relaxed max-w-xl ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
               Book a service online, follow your vehicle from check-in to pickup, manage fuel POS &amp; tank stock, and settle invoices cleanly — all in one unified station platform.
             </p>
 
@@ -713,21 +750,31 @@ export const HomePage: React.FC = () => {
               <MagneticWrapper strength={0.13} maxPull={9} damping={0.08}>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold bg-[#13294B] hover:bg-[#1B3A69] text-white border border-white/15 transition"
+                  className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold border transition ${
+                    isDark
+                      ? 'bg-[#13294B] hover:bg-[#1B3A69] text-white border-white/15'
+                      : 'bg-white hover:bg-slate-50 text-[#0B192C] border-slate-300'
+                  }`}
                 >
                   <span>Create an Account</span>
                 </Link>
               </MagneticWrapper>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-slate-300">
+            <div
+              className={`flex flex-wrap items-center gap-5 pt-2 text-xs ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
               <a
                 href="https://wa.me/94710652335?text=Hello%20Lanka%20AutoNexa!%20I%20would%20like%20to%20book%20a%20service."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-white transition group"
+                className={`inline-flex items-center gap-2 transition group ${
+                  isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'
+                }`}
               >
-                <span className="w-7 h-7 rounded-lg bg-[#25D366]/15 border border-[#25D366]/40 text-[#4ADE80] flex items-center justify-center group-hover:bg-[#25D366] group-hover:text-white transition">
+                <span className="w-7 h-7 rounded-lg bg-[#25D366]/15 border border-[#25D366]/40 text-[#16A34A] dark:text-[#4ADE80] flex items-center justify-center group-hover:bg-[#25D366] group-hover:text-white transition">
                   <MessageCircle className="w-3.5 h-3.5" />
                 </span>
                 <span className="font-semibold underline-offset-4 group-hover:underline">
@@ -737,10 +784,18 @@ export const HomePage: React.FC = () => {
 
               <a
                 href="tel:+94710652335"
-                className="inline-flex items-center gap-2 hover:text-white transition"
+                className={`inline-flex items-center gap-2 transition ${
+                  isDark ? 'hover:text-white' : 'hover:text-[#0B192C]'
+                }`}
               >
-                <Phone className="w-3.5 h-3.5 text-[#60A5FA]" />
-                <span className="font-mono font-semibold text-slate-200">071 065 2335</span>
+                <Phone className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+                <span
+                  className={`font-mono font-semibold ${
+                    isDark ? 'text-slate-200' : 'text-slate-800'
+                  }`}
+                >
+                  071 065 2335
+                </span>
               </a>
             </div>
           </div>
@@ -748,7 +803,13 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-6 relative">
             <div className="grid grid-cols-12 gap-3.5 items-stretch">
               <MagneticWrapper strength={0.08} maxPull={6} damping={0.07} className="col-span-7">
-                <div className="relative h-full min-h-[270px] rounded-3xl bg-gradient-to-br from-[#13294B] via-[#0F2240] to-[#091526] border border-white/15 p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
+                <div
+                  className={`relative h-full min-h-[270px] rounded-3xl border p-5 flex flex-col justify-between shadow-2xl overflow-hidden ${
+                    isDark
+                      ? 'bg-gradient-to-br from-[#13294B] via-[#0F2240] to-[#091526] border-white/15 text-white'
+                      : 'bg-gradient-to-br from-[#0B192C] via-[#13294B] to-[#1E3A8A] border-slate-800 text-white'
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0B192C]/90 text-[#93C5FD] border border-white/10">
                       <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
@@ -783,48 +844,78 @@ export const HomePage: React.FC = () => {
 
               <div className="col-span-5 flex flex-col gap-3.5">
                 <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
-                  <div className="rounded-3xl bg-[#13294B] border border-white/15 p-4 space-y-2.5 shadow-xl">
+                  <div
+                    className={`rounded-3xl border p-4 space-y-2.5 shadow-xl ${
+                      isDark
+                        ? 'bg-[#13294B] border-white/15 text-white'
+                        : 'bg-slate-50 border-slate-200 text-[#0B192C]'
+                    }`}
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#93C5FD]">
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isDark ? 'text-[#93C5FD]' : 'text-[#2563EB]'
+                        }`}
+                      >
                         Forecourt POS
                       </span>
-                      <span className="w-7 h-7 rounded-xl bg-[#2563EB]/25 text-[#60A5FA] flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-xl bg-[#2563EB]/15 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
                         <Fuel className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                    <div className="font-heading text-sm font-bold text-white leading-snug">
+                    <div className="font-heading text-sm font-bold leading-snug">
                       Live Tank Stock &amp; Pump Receipts
                     </div>
-                    <div className="text-[11px] text-slate-300">
+                    <div className={`text-[11px] ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                       Instant LKR billing &amp; refill logs
                     </div>
                   </div>
                 </MagneticWrapper>
 
                 <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
-                  <div className="rounded-3xl bg-[#13294B] border border-white/15 p-4 space-y-2.5 shadow-xl">
+                  <div
+                    className={`rounded-3xl border p-4 space-y-2.5 shadow-xl ${
+                      isDark
+                        ? 'bg-[#13294B] border-white/15 text-white'
+                        : 'bg-slate-50 border-slate-200 text-[#0B192C]'
+                    }`}
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#93C5FD]">
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isDark ? 'text-[#93C5FD]' : 'text-[#2563EB]'
+                        }`}
+                      >
                         Spare Parts
                       </span>
-                      <span className="w-7 h-7 rounded-xl bg-[#2563EB]/25 text-[#60A5FA] flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-xl bg-[#2563EB]/15 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
                         <Package className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                    <div className="font-heading text-sm font-bold text-white leading-snug">
+                    <div className="font-heading text-sm font-bold leading-snug">
                       Auto Stock &amp; Reorder Alerts
                     </div>
-                    <div className="text-[11px] text-slate-300">
+                    <div className={`text-[11px] ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                       Linked directly to job cards
                     </div>
                   </div>
                 </MagneticWrapper>
 
-                <div className="rounded-2xl bg-[#091526] border border-[#2563EB]/40 px-4 py-3 flex items-center gap-3 shadow-lg">
-                  <CheckCircle2 className="w-4 h-4 text-[#60A5FA] shrink-0" />
+                <div
+                  className={`rounded-2xl border px-4 py-3 flex items-center gap-3 shadow-lg ${
+                    isDark
+                      ? 'bg-[#091526] border-[#2563EB]/40 text-white'
+                      : 'bg-blue-50 border-blue-200 text-[#0B192C]'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-white truncate">Ready for pickup</div>
-                    <div className="text-[10px] text-slate-400 truncate">
+                    <div className="text-xs font-bold truncate">Ready for pickup</div>
+                    <div
+                      className={`text-[10px] truncate ${
+                        isDark ? 'text-slate-400' : 'text-slate-600'
+                      }`}
+                    >
                       Mileage Service &bull; Bay 2
                     </div>
                   </div>
@@ -835,14 +926,26 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* 4-Column Station Stats Strip */}
-        <div className="relative border-t border-white/10 bg-[#091526]/90">
-          <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+        <div
+          className={`relative border-t ${
+            isDark ? 'border-white/10 bg-[#091526]/90 text-white' : 'border-slate-200 bg-slate-50 text-[#0B192C]'
+          }`}
+        >
+          <div
+            className={`max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${
+              isDark ? 'divide-white/10' : 'divide-slate-200'
+            }`}
+          >
             {STATION_STATS.map((stat) => (
               <div key={stat.label} className="px-4 py-6 text-center">
-                <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                <div className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
                   {stat.value}
                 </div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-300 mt-1">
+                <div
+                  className={`text-[11px] font-bold uppercase tracking-[0.16em] mt-1 ${
+                    isDark ? 'text-slate-300' : 'text-slate-600'
+                  }`}
+                >
                   {stat.label}
                 </div>
               </div>
@@ -873,20 +976,30 @@ export const HomePage: React.FC = () => {
       {/* What Does Your Car Need? Interactive Service Matcher */}
       <section
         id="car-needs"
-        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16"
+        className={`scroll-mt-20 border-b py-14 sm:py-16 transition-colors duration-300 ${
+          isDark ? 'bg-[#0B192C] text-white border-white/10' : 'bg-white text-[#0F172A] border-slate-200'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-5">
               <div className="space-y-2">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60A5FA]">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#2563EB] dark:text-[#60A5FA]">
                   Not sure what to book?
                 </div>
-                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                <h2
+                  className={`font-heading text-3xl sm:text-4xl font-extrabold leading-tight ${
+                    isDark ? 'text-white' : 'text-[#0B192C]'
+                  }`}
+                >
                   What does your car need?
                 </h2>
                 <div className="w-10 h-1 rounded-full bg-[#2563EB]" />
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed pt-1 ${
+                    isDark ? 'text-slate-300' : 'text-slate-600'
+                  }`}
+                >
                   Pick what&apos;s going on and we&apos;ll show you the right service, starting price, and estimated bay time.
                 </p>
               </div>
@@ -902,19 +1015,29 @@ export const HomePage: React.FC = () => {
                       className={
                         'w-full text-left px-4 py-3.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2.5 transition cursor-pointer ' +
                         (active
-                          ? 'bg-[#13294B] border-[#2563EB] text-white shadow-md shadow-[#2563EB]/20'
-                          : 'bg-[#0F2240]/80 border-white/10 text-slate-300 hover:border-[#2563EB]/60 hover:text-white')
+                          ? isDark
+                            ? 'bg-[#13294B] border-[#2563EB] text-white shadow-md shadow-[#2563EB]/20'
+                            : 'bg-blue-50 border-[#2563EB] text-[#0B192C] shadow-xs'
+                          : isDark
+                          ? 'bg-[#0F2240]/80 border-white/10 text-slate-300 hover:border-[#2563EB]/60 hover:text-white'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#2563EB]/60 hover:text-[#0B192C]')
                       }
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className={active ? 'text-[#60A5FA]' : 'text-slate-400'}>
+                        <span
+                          className={
+                            active
+                              ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                              : isDark
+                              ? 'text-slate-400'
+                              : 'text-slate-500'
+                          }
+                        >
                           {need.icon}
                         </span>
                         <span className="truncate">{need.promptLabel}</span>
                       </span>
-                      {active && (
-                        <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
-                      )}
+                      {active && <span className="w-2 h-2 rounded-full bg-[#2563EB] shrink-0" />}
                     </button>
                   );
                 })}
@@ -922,7 +1045,11 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="rounded-3xl bg-[#13294B] border border-white/15 overflow-hidden shadow-2xl">
+              <div
+                className={`rounded-3xl border overflow-hidden shadow-2xl ${
+                  isDark ? 'bg-[#13294B] border-white/15' : 'bg-white border-slate-200'
+                }`}
+              >
                 <div className="relative h-52 sm:h-60 bg-[#091526] overflow-hidden">
                   {!imgFailed ? (
                     <img
@@ -936,7 +1063,13 @@ export const HomePage: React.FC = () => {
                       <Wrench className="w-12 h-12 opacity-70" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#13294B] via-[#13294B]/30 to-transparent" />
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t ${
+                      isDark
+                        ? 'from-[#13294B] via-[#13294B]/30 to-transparent'
+                        : 'from-white via-white/25 to-transparent'
+                    }`}
+                  />
                   <div className="absolute top-4 left-4">
                     <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#0B192C]/85 text-[#93C5FD] border border-white/15 backdrop-blur-xs">
                       {selectedNeed.badge}
@@ -946,10 +1079,18 @@ export const HomePage: React.FC = () => {
 
                 <div className="p-6 sm:p-7 space-y-5">
                   <div className="space-y-1.5">
-                    <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-white">
+                    <h3
+                      className={`font-heading text-2xl sm:text-3xl font-extrabold ${
+                        isDark ? 'text-white' : 'text-[#0B192C]'
+                      }`}
+                    >
                       {selectedNeed.serviceTitle}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
                       {selectedNeed.description}
                     </p>
                   </div>
@@ -958,24 +1099,44 @@ export const HomePage: React.FC = () => {
                     {selectedNeed.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B192C]/85 border border-white/10 text-[11px] font-semibold text-slate-200"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold ${
+                          isDark
+                            ? 'bg-[#0B192C]/85 border-white/10 text-slate-200'
+                            : 'bg-slate-50 border-slate-200 text-slate-700'
+                        }`}
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                         <span>{tag}</span>
                       </span>
                     ))}
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div
+                    className={`pt-3 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      isDark ? 'border-white/10' : 'border-slate-200'
+                    }`}
+                  >
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                      <div
+                        className={`text-[10px] font-bold uppercase tracking-[0.14em] ${
+                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
                         Starting from
                       </div>
-                      <div className="font-heading text-2xl font-extrabold text-white mt-0.5">
+                      <div
+                        className={`font-heading text-2xl font-extrabold mt-0.5 ${
+                          isDark ? 'text-white' : 'text-[#0B192C]'
+                        }`}
+                      >
                         {selectedNeed.startingPrice}
                       </div>
-                      <div className="inline-flex items-center gap-1.5 text-xs text-slate-300 mt-1">
-                        <Clock className="w-3.5 h-3.5 text-[#60A5FA]" />
+                      <div
+                        className={`inline-flex items-center gap-1.5 text-xs mt-1 ${
+                          isDark ? 'text-slate-300' : 'text-slate-600'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
                         <span>{selectedNeed.duration}</span>
                       </div>
                     </div>
@@ -994,27 +1155,36 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
       {/* 24/7 Fuel Station Showcase + Digital Pump Visual */}
       <section
         id="fuel-station"
-        className="scroll-mt-20 bg-[#091526] text-white border-b border-white/10 py-14 sm:py-16"
+        className={`scroll-mt-20 border-b py-14 sm:py-16 transition-colors duration-300 ${
+          isDark ? 'bg-[#091526] text-white border-white/10' : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60A5FA]">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#2563EB] dark:text-[#60A5FA]">
                   Fuel Station
                 </div>
-                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                <h2
+                  className={`font-heading text-3xl sm:text-4xl font-extrabold leading-tight ${
+                    isDark ? 'text-white' : 'text-[#0B192C]'
+                  }`}
+                >
                   Fuel up any time, day or night.
                 </h2>
                 <div className="w-10 h-1 rounded-full bg-[#2563EB]" />
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl pt-1">
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed max-w-2xl pt-1 ${
+                    isDark ? 'text-slate-300' : 'text-slate-600'
+                  }`}
+                >
                   Our 24-hour station sits right beside the service bay — fill the tank when you drop your car off, check fuel quotas smoothly, or refuel on your way home.
                 </p>
               </div>
@@ -1023,13 +1193,33 @@ export const HomePage: React.FC = () => {
                 {FUEL_FEATURES.map((feat) => (
                   <div
                     key={feat.title}
-                    className="rounded-2xl bg-[#13294B]/90 border border-white/10 p-4 space-y-2 hover:border-[#2563EB]/60 transition"
+                    className={`rounded-2xl border p-4 space-y-2 transition ${
+                      isDark
+                        ? 'bg-[#13294B]/90 border-white/10 hover:border-[#2563EB]/60'
+                        : 'bg-white border-slate-200 hover:border-[#2563EB]/60 shadow-2xs'
+                    }`}
                   >
-                    <div className="w-8 h-8 rounded-xl bg-[#0B192C] border border-white/10 flex items-center justify-center">
+                    <div
+                      className={`w-8 h-8 rounded-xl border flex items-center justify-center ${
+                        isDark ? 'bg-[#0B192C] border-white/10' : 'bg-blue-50 border-blue-100'
+                      }`}
+                    >
                       {feat.icon}
                     </div>
-                    <div className="font-heading text-sm font-bold text-white">{feat.title}</div>
-                    <div className="text-xs text-slate-300 leading-relaxed">{feat.desc}</div>
+                    <div
+                      className={`font-heading text-sm font-bold ${
+                        isDark ? 'text-white' : 'text-[#0B192C]'
+                      }`}
+                    >
+                      {feat.title}
+                    </div>
+                    <div
+                      className={`text-xs leading-relaxed ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {feat.desc}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1048,7 +1238,9 @@ export const HomePage: React.FC = () => {
                         'px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
                         (active
                           ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                          : 'bg-[#13294B] border-white/15 text-slate-300 hover:text-white')
+                          : isDark
+                          ? 'bg-[#13294B] border-white/15 text-slate-300 hover:text-white'
+                          : 'bg-white border-slate-300 text-slate-700 hover:text-[#0B192C]')
                       }
                     >
                       {preset.label}
@@ -1058,7 +1250,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               <MagneticWrapper strength={0.1} maxPull={8} damping={0.07}>
-                <div className="w-64 sm:w-72 rounded-[2rem] bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#13294B] border border-white/20 p-5 shadow-2xl relative">
+                <div className="w-64 sm:w-72 rounded-[2rem] bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#13294B] border border-white/20 p-5 shadow-2xl relative text-white">
                   <div className="text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/95 mb-3">
                     FUEL 24/7
                   </div>
@@ -1104,24 +1296,33 @@ export const HomePage: React.FC = () => {
               </MagneticWrapper>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* Right-to-Left Sliding Sri Lankan Vehicle Brands Bar */}
+      {/* Right-to-Left Sliding Vehicle Brands Bar */}
       <section
         id="brands"
-        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16 overflow-hidden"
+        className={`scroll-mt-20 border-b py-14 sm:py-16 overflow-hidden transition-colors duration-300 ${
+          isDark ? 'bg-[#0B192C] text-white border-white/10' : 'bg-white text-[#0F172A] border-slate-200'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="text-center space-y-2">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#60A5FA]">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#2563EB] dark:text-[#60A5FA]">
               All Makes &amp; Models
             </div>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2
+              className={`font-heading text-3xl sm:text-4xl font-extrabold tracking-tight ${
+                isDark ? 'text-white' : 'text-[#0B192C]'
+              }`}
+            >
               Brands we service
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+            <p
+              className={`text-xs sm:text-sm max-w-xl mx-auto ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
               Popular Japanese, Korean, and European vehicles across Sri Lankan roads — serviced with proper diagnostics and genuine parts.
             </p>
           </div>
@@ -1139,16 +1340,22 @@ export const HomePage: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedBrandId(brand.id)}
                       className={
-                        'w-40 sm:w-44 rounded-2xl bg-[#13294B] border px-4 py-5 flex flex-col items-center justify-center gap-2.5 text-center transition cursor-pointer shrink-0 ' +
+                        'w-40 sm:w-44 rounded-2xl border px-4 py-5 flex flex-col items-center justify-center gap-2.5 text-center transition cursor-pointer shrink-0 ' +
                         (isSelected
-                          ? 'border-[#2563EB] bg-[#18335E] shadow-lg shadow-[#2563EB]/20'
-                          : 'border-white/10 hover:border-[#2563EB]/60 hover:bg-[#162F56]')
+                          ? isDark
+                            ? 'bg-[#18335E] border-[#2563EB] shadow-lg shadow-[#2563EB]/20'
+                            : 'bg-blue-50 border-[#2563EB] shadow-sm'
+                          : isDark
+                          ? 'bg-[#13294B] border-white/10 hover:border-[#2563EB]/60 hover:bg-[#162F56]'
+                          : 'bg-slate-50 border-slate-200 hover:border-[#2563EB]/60 hover:bg-blue-50/40')
                       }
                     >
-                      <div className="h-9 flex items-center justify-center">
-                        {brand.renderLogo()}
-                      </div>
-                      <span className="font-heading text-sm font-bold text-white whitespace-nowrap">
+                      <div className="h-9 flex items-center justify-center">{brand.renderLogo()}</div>
+                      <span
+                        className={`font-heading text-sm font-bold whitespace-nowrap ${
+                          isDark ? 'text-white' : 'text-[#0B192C]'
+                        }`}
+                      >
                         {brand.name}
                       </span>
                     </button>
@@ -1163,18 +1370,28 @@ export const HomePage: React.FC = () => {
       {/* Lanka AutoNexa Rewards Tier Cards */}
       <section
         id="rewards"
-        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16"
+        className={`scroll-mt-20 border-b py-14 sm:py-16 transition-colors duration-300 ${
+          isDark ? 'bg-[#091526] text-white border-white/10' : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#60A5FA]">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#2563EB] dark:text-[#60A5FA]">
               Lanka AutoNexa Rewards
             </div>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2
+              className={`font-heading text-3xl sm:text-4xl font-extrabold tracking-tight ${
+                isDark ? 'text-white' : 'text-[#0B192C]'
+              }`}
+            >
               Service more, save more
             </h2>
             <div className="w-10 h-1 rounded-full bg-[#2563EB] mx-auto" />
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+            <p
+              className={`text-xs sm:text-sm leading-relaxed pt-1 ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
               Earn points on every paid bill, redeem them against your next one, and climb the tiers as your lifetime points grow.
             </p>
           </div>
@@ -1194,10 +1411,13 @@ export const HomePage: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedTierId(tier.id)}
                     className={
-                      'w-full h-full text-left rounded-3xl bg-[#13294B] border overflow-hidden flex flex-col justify-between transition cursor-pointer shadow-xl ' +
+                      'w-full h-full text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition cursor-pointer shadow-xl ' +
+                      (isDark ? 'bg-[#13294B] text-white ' : 'bg-white text-[#0F172A] ') +
                       (isSelected
                         ? 'border-[#2563EB] ring-2 ring-[#2563EB]/40'
-                        : 'border-white/10 hover:border-white/25')
+                        : isDark
+                        ? 'border-white/10 hover:border-white/25'
+                        : 'border-slate-200 hover:border-slate-300')
                     }
                   >
                     <div
@@ -1212,7 +1432,11 @@ export const HomePage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="p-4 text-xs text-slate-300 leading-relaxed flex-1 flex items-start">
+                    <div
+                      className={`p-4 text-xs leading-relaxed flex-1 flex items-start ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
                       {tier.desc}
                     </div>
                   </button>
@@ -1251,8 +1475,20 @@ export const HomePage: React.FC = () => {
                   {cap.icon}
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-heading text-sm font-bold text-[#0B192C]">{cap.title}</h3>
-                  <p className="text-xs text-[#475569] leading-relaxed">{cap.desc}</p>
+                  <h3
+                    className={`font-heading text-sm font-bold ${
+                      isDark ? 'text-white' : 'text-[#0B192C]'
+                    }`}
+                  >
+                    {cap.title}
+                  </h3>
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      isDark ? 'text-slate-300' : 'text-[#475569]'
+                    }`}
+                  >
+                    {cap.desc}
+                  </p>
                 </div>
               </div>
             </MagneticWrapper>
@@ -1267,7 +1503,11 @@ export const HomePage: React.FC = () => {
             <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
               Interactive Workflows
             </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0B192C] mt-1">
+            <h2
+              className={`font-heading text-2xl sm:text-3xl font-extrabold mt-1 ${
+                isDark ? 'text-white' : 'text-[#0B192C]'
+              }`}
+            >
               Designed for speed and clarity
             </h2>
           </div>
@@ -1284,6 +1524,8 @@ export const HomePage: React.FC = () => {
                       'px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
                       (isSelected
                         ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-[#2563EB]/25'
+                        : isDark
+                        ? 'bg-[#13294B] text-slate-200 border-white/15 hover:border-[#2563EB]'
                         : 'bg-white text-[#0B192C] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]')
                     }
                   >
@@ -1302,17 +1544,30 @@ export const HomePage: React.FC = () => {
               <span>{currentHighlight.badge}</span>
             </div>
 
-            <h3 className="font-heading text-2xl font-extrabold text-[#0B192C]">
+            <h3
+              className={`font-heading text-2xl font-extrabold ${
+                isDark ? 'text-white' : 'text-[#0B192C]'
+              }`}
+            >
               {currentHighlight.title}
             </h3>
 
-            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+            <p
+              className={`text-sm sm:text-base leading-relaxed ${
+                isDark ? 'text-slate-300' : 'text-[#475569]'
+              }`}
+            >
               {currentHighlight.description}
             </p>
 
             <ul className="space-y-2.5 pt-1">
               {currentHighlight.points.map((pt) => (
-                <li key={pt} className="flex items-center gap-2.5 text-sm text-[#0F172A]">
+                <li
+                  key={pt}
+                  className={`flex items-center gap-2.5 text-sm ${
+                    isDark ? 'text-slate-100' : 'text-[#0F172A]'
+                  }`}
+                >
                   <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
                   <span>{pt}</span>
                 </li>
@@ -1329,7 +1584,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#0B192C] text-white p-6 space-y-4 shadow-lg">
+          <div className="lg:col-span-5 rounded-2xl bg-[#0B192C] text-white p-6 space-y-4 shadow-lg border border-white/10">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
                 Live Pipeline
@@ -1364,7 +1619,11 @@ export const HomePage: React.FC = () => {
           <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
             System Modules
           </div>
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0B192C] mt-1">
+          <h2
+            className={`font-heading text-2xl sm:text-3xl font-extrabold mt-1 ${
+              isDark ? 'text-white' : 'text-[#0B192C]'
+            }`}
+          >
             Dedicated workspaces for every role
           </h2>
         </div>
@@ -1386,10 +1645,20 @@ export const HomePage: React.FC = () => {
                   <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white flex items-center justify-center transition">
                     {mod.icon}
                   </div>
-                  <h3 className="font-heading text-base font-bold text-[#0B192C] group-hover:text-[#2563EB] transition">
+                  <h3
+                    className={`font-heading text-base font-bold group-hover:text-[#2563EB] transition ${
+                      isDark ? 'text-white' : 'text-[#0B192C]'
+                    }`}
+                  >
                     {mod.title}
                   </h3>
-                  <p className="text-xs text-[#475569] leading-relaxed">{mod.desc}</p>
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      isDark ? 'text-slate-300' : 'text-[#475569]'
+                    }`}
+                  >
+                    {mod.desc}
+                  </p>
                 </div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB]">
                   <span>Open Module</span>

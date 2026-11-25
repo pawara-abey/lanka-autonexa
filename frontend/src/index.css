@@ -110,3 +110,22 @@
   border-color: #2563EB;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
+/* Global Light & Dark Mode Support */
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #060E1A;
+  color: #F8FAFC;
+}
+
+html.dark .nw-card {
+  background-color: #13294B;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
+}
