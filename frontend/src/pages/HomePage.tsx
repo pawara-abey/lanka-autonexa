@@ -73,8 +73,7 @@ interface RewardTier {
 interface ServiceBrand {
   id: string;
   name: string;
-  code: string;
-  accentClass: string;
+  renderLogo: () => React.ReactNode;
 }
 
 const STATION_STATS = [
@@ -94,18 +93,211 @@ const RIBBON_ITEMS = [
 ];
 
 const SL_BRANDS: ServiceBrand[] = [
-  { id: 'toyota', name: 'Toyota', code: 'TYT', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
-  { id: 'honda', name: 'Honda', code: 'HND', accentClass: 'text-[#93C5FD] border-white/15' },
-  { id: 'suzuki', name: 'Suzuki', code: 'SZK', accentClass: 'text-[#38BDF8] border-sky-400/30' },
-  { id: 'nissan', name: 'Nissan', code: 'NSN', accentClass: 'text-slate-200 border-white/15' },
-  { id: 'mitsubishi', name: 'Mitsubishi', code: 'MTB', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
-  { id: 'perodua', name: 'Perodua', code: 'PRD', accentClass: 'text-emerald-300 border-emerald-400/30' },
-  { id: 'hyundai', name: 'Hyundai', code: 'HYN', accentClass: 'text-[#93C5FD] border-white/15' },
-  { id: 'kia', name: 'Kia', code: 'KIA', accentClass: 'text-rose-300 border-rose-400/30' },
-  { id: 'daihatsu', name: 'Daihatsu', code: 'DHC', accentClass: 'text-amber-300 border-amber-400/30' },
-  { id: 'mazda', name: 'Mazda', code: 'MZD', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
-  { id: 'bmw', name: 'BMW', code: 'BMW', accentClass: 'text-[#38BDF8] border-sky-400/30' },
-  { id: 'mercedes-benz', name: 'Mercedes-Benz', code: 'MBZ', accentClass: 'text-slate-200 border-white/20' },
+  {
+    id: 'toyota',
+    name: 'Toyota',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <ellipse cx="24" cy="18" rx="20" ry="12" stroke="#60A5FA" strokeWidth="2.4" />
+        <ellipse cx="24" cy="18" rx="7.5" ry="12" stroke="#93C5FD" strokeWidth="2.2" />
+        <ellipse cx="24" cy="12.5" rx="14.5" ry="4.5" stroke="#60A5FA" strokeWidth="2.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'honda',
+    name: 'Honda',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <rect
+          x="6"
+          y="5"
+          width="36"
+          height="26"
+          rx="6"
+          stroke="#60A5FA"
+          strokeWidth="2.3"
+        />
+        <path
+          d="M15 11V25M33 11V25M15 18H33M27 18C30.5 18 33 20.8 33 25"
+          stroke="#93C5FD"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'nissan',
+    name: 'Nissan',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <circle cx="24" cy="18" r="12" stroke="#93C5FD" strokeWidth="2.3" />
+        <rect
+          x="7"
+          y="13.5"
+          width="34"
+          height="9"
+          rx="2"
+          fill="#091526"
+          stroke="#60A5FA"
+          strokeWidth="2"
+        />
+        <text
+          x="24"
+          y="20.2"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontSize="6.2"
+          fontWeight="800"
+          letterSpacing="0.8"
+        >
+          NISSAN
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'suzuki',
+    name: 'Suzuki',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <path
+          d="M34 9L16 18.5L29 20.5L14 28.5"
+          stroke="#38BDF8"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'mitsubishi',
+    name: 'Mitsubishi',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <polygon points="24,5 29.5,15.5 24,25.5 18.5,15.5" fill="#60A5FA" />
+        <polygon points="13,26 18.5,16.5 24,26 18.5,33" fill="#93C5FD" />
+        <polygon points="35,26 29.5,16.5 24,26 29.5,33" fill="#38BDF8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'hyundai',
+    name: 'Hyundai',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <ellipse cx="24" cy="18" rx="19" ry="12.5" stroke="#60A5FA" strokeWidth="2.3" />
+        <path
+          d="M16 11L28 25M32 11L20 25M17 18H31"
+          stroke="#93C5FD"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'kia',
+    name: 'Kia',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <rect
+          x="5"
+          y="7"
+          width="38"
+          height="22"
+          rx="11"
+          stroke="#60A5FA"
+          strokeWidth="2.2"
+        />
+        <text
+          x="24"
+          y="21.5"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontSize="10.5"
+          fontWeight="900"
+          letterSpacing="1.5"
+        >
+          KIA
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'mazda',
+    name: 'Mazda',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <ellipse cx="24" cy="18" rx="18" ry="12" stroke="#60A5FA" strokeWidth="2.3" />
+        <path
+          d="M12 22C16 13 21 12 24 18C27 12 32 13 36 22"
+          stroke="#93C5FD"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'bmw',
+    name: 'BMW',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <circle cx="24" cy="18" r="13.5" stroke="#93C5FD" strokeWidth="2.4" />
+        <circle cx="24" cy="18" r="9.2" stroke="#60A5FA" strokeWidth="1.6" />
+        <path d="M24 8.8A9.2 9.2 0 0 1 33.2 18H24V8.8Z" fill="#38BDF8" />
+        <path d="M14.8 18A9.2 9.2 0 0 1 24 8.8V18H14.8Z" fill="#1E293B" />
+        <path d="M24 27.2A9.2 9.2 0 0 1 14.8 18H24V27.2Z" fill="#38BDF8" />
+        <path d="M33.2 18A9.2 9.2 0 0 1 24 27.2V18H33.2Z" fill="#1E293B" />
+      </svg>
+    ),
+  },
+  {
+    id: 'mercedes-benz',
+    name: 'Mercedes-Benz',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <circle cx="24" cy="18" r="13.5" stroke="#93C5FD" strokeWidth="2.3" />
+        <path
+          d="M24 4.5V18M24 18L12.5 25.5M24 18L35.5 25.5"
+          stroke="#60A5FA"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'audi',
+    name: 'Audi',
+    renderLogo: () => (
+      <svg viewBox="0 0 54 36" className="w-12 h-8" fill="none">
+        <circle cx="14" cy="18" r="7" stroke="#93C5FD" strokeWidth="2" />
+        <circle cx="23" cy="18" r="7" stroke="#60A5FA" strokeWidth="2" />
+        <circle cx="32" cy="18" r="7" stroke="#93C5FD" strokeWidth="2" />
+        <circle cx="41" cy="18" r="7" stroke="#60A5FA" strokeWidth="2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'volkswagen',
+    name: 'Volkswagen',
+    renderLogo: () => (
+      <svg viewBox="0 0 48 36" className="w-11 h-8" fill="none">
+        <circle cx="24" cy="18" r="13.5" stroke="#60A5FA" strokeWidth="2.3" />
+        <path
+          d="M15.5 11.5L21 24.5L24 17.5L27 24.5L32.5 11.5M17.5 11.5L24 26L30.5 11.5"
+          stroke="#93C5FD"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
 ];
 
 const FUEL_FEATURES = [
@@ -364,7 +556,6 @@ export const HomePage: React.FC = () => {
 
   const selectedNeed = CAR_NEEDS.find((n) => n.id === selectedNeedId) || CAR_NEEDS[0];
   const selectedFuel = FUEL_PRESETS.find((f) => f.id === fuelPresetId) || FUEL_PRESETS[0];
-  const selectedBrand = SL_BRANDS.find((b) => b.id === selectedBrandId) || SL_BRANDS[0];
   const currentHighlight = HIGHLIGHTS.find((item) => item.id === activeTab) || HIGHLIGHTS[0];
 
   const handleSelectNeed = (id: string) => {
@@ -963,7 +1154,7 @@ export const HomePage: React.FC = () => {
               Brands we service
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-              Popular Japanese, Korean, Malaysian, and European vehicles across Sri Lankan roads — serviced with proper diagnostics and genuine parts.
+              Popular Japanese, Korean, and European vehicles across Sri Lankan roads — serviced with proper diagnostics and genuine parts.
             </p>
           </div>
         </div>
@@ -973,7 +1164,7 @@ export const HomePage: React.FC = () => {
             {[0, 1].map((loopIdx) => (
               <div key={loopIdx} className="flex items-stretch gap-4 shrink-0">
                 {SL_BRANDS.map((brand) => {
-                  const isSelected = brand.id === selectedBrand.id;
+                  const isSelected = brand.id === selectedBrandId;
                   return (
                     <button
                       key={`${loopIdx}-${brand.id}`}
@@ -986,11 +1177,9 @@ export const HomePage: React.FC = () => {
                           : 'border-white/10 hover:border-[#2563EB]/60 hover:bg-[#162F56]')
                       }
                     >
-                      <span
-                        className={`w-11 h-11 rounded-xl bg-[#091526] border flex items-center justify-center font-heading text-xs font-extrabold tracking-wider ${brand.accentClass}`}
-                      >
-                        {brand.code}
-                      </span>
+                      <div className="h-9 flex items-center justify-center">
+                        {brand.renderLogo()}
+                      </div>
                       <span className="font-heading text-sm font-bold text-white whitespace-nowrap">
                         {brand.name}
                       </span>
@@ -999,22 +1188,6 @@ export const HomePage: React.FC = () => {
                 })}
               </div>
             ))}
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-6 flex justify-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#091526]/90 border border-white/10 px-4 py-2.5 text-xs text-slate-300">
-            <span>
-              Selected make: <strong className="text-white">{selectedBrand.name}</strong>
-            </span>
-            <span className="text-white/25">|</span>
-            <Link
-              to="/customer/dashboard"
-              className="inline-flex items-center gap-1 font-bold text-[#60A5FA] hover:text-white transition"
-            >
-              <span>Book {selectedBrand.name} Service</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
       </section>
