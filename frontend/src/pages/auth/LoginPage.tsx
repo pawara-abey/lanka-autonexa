@@ -166,7 +166,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="nw-card p-4">
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-2.5">
-              Quick Demo Login (Password: Admin@1234)
+              Quick Demo Login
             </div>
             <div className="grid grid-cols-3 gap-2">
               {QUICK_ACCOUNTS.map((acc) => {
