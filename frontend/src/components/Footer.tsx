@@ -213,7 +213,7 @@ export const Footer: React.FC = () => {
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div>&copy; 2026 Lanka AutoNexa. All rights reserved.</div>
           <div className="text-slate-300 font-medium">
-            Developed by <span className="text-white font-semibold">Pawara abey</span>
+            Developed by <span className="text-white font-semibold">Pawara Abey</span>
           </div>
         </div>
       </div>
