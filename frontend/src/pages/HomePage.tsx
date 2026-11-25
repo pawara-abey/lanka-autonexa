@@ -629,7 +629,7 @@ export const HomePage: React.FC = () => {
         .autonexa-brands-track:hover {
           animation-play-state: paused;
         }
-        .whatsapp-continuous-sway {
+        .{
           animation: whatsappContinuousSway 2.4s ease-in-out infinite;
           will-change: transform;
         }
@@ -1795,7 +1795,7 @@ export const HomePage: React.FC = () => {
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
             title="Chat with us on WhatsApp"
-            className="whatsapp-continuous-sway group flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1EB958] text-white border border-white/25 shadow-xl shadow-[#25D366]/35 transition-colors"
+            className="group flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1EB958] text-white border border-white/25 shadow-xl shadow-[#25D366]/35 transition-colors"
           >
             <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-[#15803D] text-white shrink-0">
               <MessageCircle className="w-4 h-4 fill-current" />
