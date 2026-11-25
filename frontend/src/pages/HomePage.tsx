@@ -18,6 +18,7 @@ import {
   MessageCircle,
   Package,
   Phone,
+  QrCode,
   ShieldCheck,
   Sparkles,
   Wrench,
@@ -53,6 +54,14 @@ interface CarNeedOption {
   icon: React.ReactNode;
 }
 
+interface FuelPreset {
+  id: string;
+  label: string;
+  litres: string;
+  rate: string;
+  gaugeAngle: number;
+}
+
 const STATION_STATS = [
   { value: '4', label: 'SERVICE BAYS' },
   { value: '4', label: 'FUEL PUMPS' },
@@ -67,6 +76,35 @@ const RIBBON_ITEMS = [
   'ALL MAKES & MODELS',
   'BOOK ONLINE IN 60 SECONDS',
   'LIVE JOB TRACKING',
+];
+
+const FUEL_FEATURES = [
+  {
+    title: 'Open 24 hours',
+    desc: 'Day or night, every day of the year.',
+    icon: <Clock className="w-4 h-4 text-[#60A5FA]" />,
+  },
+  {
+    title: 'Petrol & diesel',
+    desc: 'Digital pumps with accurate metering.',
+    icon: <Fuel className="w-4 h-4 text-[#60A5FA]" />,
+  },
+  {
+    title: 'National Fuel Pass',
+    desc: 'Accepted at every pump; attendants check your quota.',
+    icon: <QrCode className="w-4 h-4 text-[#60A5FA]" />,
+  },
+  {
+    title: 'Workshop next door',
+    desc: 'Fuel up while your car is serviced on the same site.',
+    icon: <Wrench className="w-4 h-4 text-[#60A5FA]" />,
+  },
+];
+
+const FUEL_PRESETS: FuelPreset[] = [
+  { id: 'p92', label: 'Petrol 92', litres: '40.00', rate: 'LKR 371 / L', gaugeAngle: 32 },
+  { id: 'p95', label: 'Petrol 95', litres: '25.50', rate: 'LKR 435 / L', gaugeAngle: 8 },
+  { id: 'diesel', label: 'Auto Diesel', litres: '55.00', rate: 'LKR 317 / L', gaugeAngle: 52 },
 ];
 
 const CAR_NEEDS: CarNeedOption[] = [
@@ -154,7 +192,7 @@ const CAR_NEEDS: CarNeedOption[] = [
     imageUrl:
       'https://images.unsplash.com/photo-1545262810-77515befe149?auto=format&fit=crop&w=1000&q=80',
     tags: ['Multi-pump fast lanes', 'Instant printed/digital receipt', 'Live station stock'],
-    startingPrice: 'LKR 380 / L',
+    startingPrice: 'LKR 371 / L',
     duration: 'Instant pump service',
     ctaLabel: 'Open Fuel POS',
     ctaTo: '/fuel/dashboard',
@@ -262,9 +300,11 @@ export const HomePage: React.FC = () => {
   const { user } = useAuth();
   const [selectedNeedId, setSelectedNeedId] = useState<string>('due-service');
   const [imgFailed, setImgFailed] = useState<boolean>(false);
+  const [fuelPresetId, setFuelPresetId] = useState<string>('p92');
   const [activeTab, setActiveTab] = useState<string>('fuel');
 
   const selectedNeed = CAR_NEEDS.find((n) => n.id === selectedNeedId) || CAR_NEEDS[0];
+  const selectedFuel = FUEL_PRESETS.find((f) => f.id === fuelPresetId) || FUEL_PRESETS[0];
   const currentHighlight = HIGHLIGHTS.find((item) => item.id === activeTab) || HIGHLIGHTS[0];
 
   const handleSelectNeed = (id: string) => {
@@ -328,11 +368,11 @@ export const HomePage: React.FC = () => {
               Services
             </a>
             <a
-              href="#capabilities"
-              onClick={(e) => scrollToSection(e, 'capabilities')}
+              href="#fuel-station"
+              onClick={(e) => scrollToSection(e, 'fuel-station')}
               className="hover:text-white transition"
             >
-              Capabilities
+              Fuel 24/7
             </a>
             <a
               href="#workflows"
@@ -384,7 +424,6 @@ export const HomePage: React.FC = () => {
         <div className="pointer-events-none absolute -bottom-28 left-10 w-80 h-80 rounded-full bg-[#1D4ED8]/20 blur-3xl" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Copy & Quick Actions */}
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#13294B] border border-[#2563EB]/40 text-[#93C5FD] text-[11px] font-bold tracking-wider uppercase">
               <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
@@ -421,7 +460,6 @@ export const HomePage: React.FC = () => {
               </MagneticWrapper>
             </div>
 
-            {/* Quick WhatsApp & Phone Row */}
             <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-slate-300">
               <a
                 href="https://wa.me/94710652335?text=Hello%20Lanka%20AutoNexa!%20I%20would%20like%20to%20book%20a%20service."
@@ -447,7 +485,6 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Bento Visual Showcase */}
           <div className="lg:col-span-6 relative">
             <div className="grid grid-cols-12 gap-3.5 items-stretch">
               <MagneticWrapper strength={0.08} maxPull={6} damping={0.07} className="col-span-7">
@@ -580,7 +617,6 @@ export const HomePage: React.FC = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Need Buttons */}
             <div className="lg:col-span-5 space-y-5">
               <div className="space-y-2">
                 <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60A5FA]">
@@ -625,7 +661,6 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Service Detail + Photo Card */}
             <div className="lg:col-span-7">
               <div className="rounded-3xl bg-[#13294B] border border-white/15 overflow-hidden shadow-2xl">
                 <div className="relative h-52 sm:h-60 bg-[#091526] overflow-hidden">
@@ -700,7 +735,135 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Check-Up Callout Strip */}
+          <div className="flex justify-center pt-2">
+            <div className="rounded-2xl bg-[#13294B] border border-white/15 px-5 py-3.5 flex flex-wrap items-center justify-center gap-4 shadow-lg">
+              <span className="text-xs sm:text-sm font-semibold text-slate-200">
+                Your car deserves a check-up
+              </span>
+              <MagneticWrapper strength={0.15} maxPull={9} damping={0.08}>
+                <Link
+                  to="/customer/dashboard"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition"
+                >
+                  <span>Book a Service</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </MagneticWrapper>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 24/7 Fuel Station Showcase + Digital Pump Visual */}
+      <section
+        id="fuel-station"
+        className="scroll-mt-20 bg-[#091526] text-white border-b border-white/10 py-14 sm:py-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60A5FA]">
+                  Fuel Station
+                </div>
+                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                  Fuel up any time, day or night.
+                </h2>
+                <div className="w-10 h-1 rounded-full bg-[#2563EB]" />
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl pt-1">
+                  Our 24-hour station sits right beside the service bay — fill the tank when you drop your car off, check fuel quotas smoothly, or refuel on your way home.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {FUEL_FEATURES.map((feat) => (
+                  <div
+                    key={feat.title}
+                    className="rounded-2xl bg-[#13294B]/90 border border-white/10 p-4 space-y-2 hover:border-[#2563EB]/60 transition"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-[#0B192C] border border-white/10 flex items-center justify-center">
+                      {feat.icon}
+                    </div>
+                    <div className="font-heading text-sm font-bold text-white">{feat.title}</div>
+                    <div className="text-xs text-slate-300 leading-relaxed">{feat.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Interactive Pump Dispenser Frame */}
+            <div className="lg:col-span-5 flex flex-col items-center">
+              <div className="flex flex-wrap justify-center gap-2 mb-4">
+                {FUEL_PRESETS.map((preset) => {
+                  const active = preset.id === selectedFuel.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setFuelPresetId(preset.id)}
+                      className={
+                        'px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
+                        (active
+                          ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                          : 'bg-[#13294B] border-white/15 text-slate-300 hover:text-white')
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <MagneticWrapper strength={0.1} maxPull={8} damping={0.07}>
+                <div className="w-64 sm:w-72 rounded-[2rem] bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#13294B] border border-white/20 p-5 shadow-2xl relative">
+                  <div className="text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/95 mb-3">
+                    FUEL 24/7
+                  </div>
+
+                  <div className="rounded-2xl bg-[#091526] border border-white/15 p-4 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span>LITRES</span>
+                      <span className="text-[#93C5FD]">{selectedFuel.label}</span>
+                    </div>
+                    <div className="font-mono text-3xl font-extrabold text-[#4ADE80] text-right tracking-tight">
+                      {selectedFuel.litres}
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-300 text-right">
+                      {selectedFuel.rate}
+                    </div>
+                  </div>
+
+                  {/* Gauge Arc */}
+                  <div className="mt-4 rounded-2xl bg-[#0B192C]/80 border border-white/10 p-3.5">
+                    <div className="relative h-14 flex items-end justify-center overflow-hidden">
+                      <div className="w-28 h-28 rounded-full border-[10px] border-t-[#60A5FA] border-r-[#38BDF8] border-b-white/15 border-l-[#2563EB] translate-y-14" />
+                      <div
+                        className="w-1 h-11 bg-white rounded-full origin-bottom transition-transform duration-300"
+                        style={{ transform: `rotate(${selectedFuel.gaugeAngle}deg)` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-extrabold text-slate-300 px-2 mt-1">
+                      <span>E</span>
+                      <span className="w-2 h-2 rounded-full bg-white" />
+                      <span>F</span>
+                    </div>
+                  </div>
+
+                  {/* Nozzle Hose Accent */}
+                  <div className="mt-4 flex items-center justify-between text-[11px] text-blue-100">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <Fuel className="w-3.5 h-3.5" />
+                      <span>POS Meter Ready</span>
+                    </span>
+                    <Link to="/fuel/pos" className="underline font-bold hover:text-white">
+                      Open POS &rarr;
+                    </Link>
+                  </div>
+                </div>
+              </MagneticWrapper>
+            </div>
+          </div>
+
           <div className="flex justify-center pt-2">
             <div className="rounded-2xl bg-[#13294B] border border-white/15 px-5 py-3.5 flex flex-wrap items-center justify-center gap-4 shadow-lg">
               <span className="text-xs sm:text-sm font-semibold text-slate-200">
@@ -849,7 +1012,7 @@ export const HomePage: React.FC = () => {
           <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
             System Modules
           </div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#0B192C] mt-1">
+          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0B192C] mt-1">
             Dedicated workspaces for every role
           </h2>
         </div>
