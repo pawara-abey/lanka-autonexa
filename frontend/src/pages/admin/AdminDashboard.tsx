@@ -250,10 +250,10 @@ export const AdminDashboard: React.FC = () => {
             </Link>
             <Link
               to="/crm/dashboard"
-              className="sm:col-span-2 p-3.5 rounded-xl bg-[#0B192C] hover:bg-[#13294B] text-white flex items-center justify-between transition group"
+              className="sm:col-span-2 p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0B192C] hover:text-[#2563EB] border border-[#E2E8F0] hover:border-[#BFDBFE] flex items-center justify-between transition group"
             >
               <span>Customer Relations (CRM)</span>
-              <ArrowRight className="w-4 h-4 text-[#60A5FA] transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="w-4 h-4 text-[#2563EB] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>
