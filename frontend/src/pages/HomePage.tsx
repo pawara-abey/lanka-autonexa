@@ -1461,216 +1461,273 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Core Capabilities */}
-      <section id="capabilities" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {CAPABILITIES.map((cap) => (
-            <MagneticWrapper
-              key={cap.title}
-              strength={0.07}
-              maxPull={6}
-              damping={0.07}
-              className="h-full"
-            >
-              <div className="nw-card p-5 h-full flex items-start gap-3.5 hover:border-[#2563EB]/50 hover:shadow-md transition">
-                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
-                  {cap.icon}
-                </div>
-                <div className="space-y-1">
-                  <h3
-                    className={`font-heading text-sm font-bold ${
-                      isDark ? 'text-white' : 'text-[#0B192C]'
+      <section
+        id="capabilities"
+        className={`scroll-mt-20 border-b py-14 transition-colors duration-300 ${
+          isDark ? 'bg-[#0B192C] text-white border-white/10' : 'bg-white text-[#0F172A] border-slate-200'
+        }`}
+      >
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {CAPABILITIES.map((cap) => (
+              <MagneticWrapper
+                key={cap.title}
+                strength={0.07}
+                maxPull={6}
+                damping={0.07}
+                className="h-full"
+              >
+                <div
+                  className={`rounded-3xl border p-5 h-full flex items-start gap-3.5 transition ${
+                    isDark
+                      ? 'bg-[#13294B] border-white/15 hover:border-[#2563EB]/60 shadow-xl'
+                      : 'bg-slate-50 border-slate-200 hover:border-[#2563EB]/60 shadow-2xs'
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                      isDark
+                        ? 'bg-[#0B192C] border-white/10 text-[#60A5FA]'
+                        : 'bg-[#EFF6FF] border-blue-100 text-[#2563EB]'
                     }`}
                   >
-                    {cap.title}
-                  </h3>
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      isDark ? 'text-slate-300' : 'text-[#475569]'
-                    }`}
-                  >
-                    {cap.desc}
-                  </p>
+                    {cap.icon}
+                  </div>
+                  <div className="space-y-1">
+                    <h3
+                      className={`font-heading text-sm font-bold ${
+                        isDark ? 'text-white' : 'text-[#0B192C]'
+                      }`}
+                    >
+                      {cap.title}
+                    </h3>
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {cap.desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </MagneticWrapper>
-          ))}
+              </MagneticWrapper>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Interactive Workflow Showcase */}
-      <section id="workflows" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 py-14 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section
+        id="workflows"
+        className={`scroll-mt-20 border-b py-14 sm:py-16 transition-colors duration-300 ${
+          isDark ? 'bg-[#091526] text-white border-white/10' : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200'
+        }`}
+      >
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#2563EB] dark:text-[#60A5FA]">
+                Interactive Workflows
+              </div>
+              <h2
+                className={`font-heading text-2xl sm:text-3xl font-extrabold mt-1 ${
+                  isDark ? 'text-white' : 'text-[#0B192C]'
+                }`}
+              >
+                Designed for speed and clarity
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {HIGHLIGHTS.map((item) => {
+                const isSelected = item.id === activeTab;
+                return (
+                  <MagneticWrapper key={item.id} strength={0.11} maxPull={8} damping={0.08}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={
+                        'px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
+                        (isSelected
+                          ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-[#2563EB]/25'
+                          : isDark
+                          ? 'bg-[#13294B] text-slate-200 border-white/15 hover:border-[#2563EB] hover:text-white'
+                          : 'bg-white text-[#0B192C] border-slate-300 hover:border-[#2563EB] hover:text-[#2563EB]')
+                      }
+                    >
+                      {item.badge}
+                    </button>
+                  </MagneticWrapper>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            className={`rounded-3xl border p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-2xl ${
+              isDark ? 'bg-[#13294B] border-white/15' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div className="lg:col-span-7 space-y-4">
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${
+                  isDark
+                    ? 'bg-[#0B192C] border-white/10 text-[#93C5FD]'
+                    : 'bg-[#EFF6FF] border-blue-200 text-[#2563EB]'
+                }`}
+              >
+                {currentHighlight.icon}
+                <span>{currentHighlight.badge}</span>
+              </div>
+
+              <h3
+                className={`font-heading text-2xl font-extrabold ${
+                  isDark ? 'text-white' : 'text-[#0B192C]'
+                }`}
+              >
+                {currentHighlight.title}
+              </h3>
+
+              <p
+                className={`text-sm sm:text-base leading-relaxed ${
+                  isDark ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                {currentHighlight.description}
+              </p>
+
+              <ul className="space-y-2.5 pt-1">
+                {currentHighlight.points.map((pt) => (
+                  <li
+                    key={pt}
+                    className={`flex items-center gap-2.5 text-sm ${
+                      isDark ? 'text-slate-200' : 'text-[#0F172A]'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="pt-2 inline-block">
+                <MagneticWrapper strength={0.14} maxPull={9} damping={0.08}>
+                  <Link
+                    to={currentHighlight.ctaTo}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-lg shadow-[#2563EB]/25"
+                  >
+                    <span>{currentHighlight.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </MagneticWrapper>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl bg-[#0B192C] text-white p-6 space-y-4 shadow-lg border border-white/10">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
+                  Live Pipeline
+                </span>
+                <span className="text-[11px] font-semibold text-[#60A5FA]">3-Step Flow</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {currentHighlight.flowSteps.map((step, idx) => (
+                  <div
+                    key={step}
+                    className="rounded-xl bg-[#13294B] border border-white/10 px-4 py-3 flex items-center gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs sm:text-sm font-semibold text-white">{step}</span>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed pt-1">
+                End-to-end traceability across every shift, service bay, and invoice with role-secured access.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Capabilities & Modules */}
+      <section
+        id="modules"
+        className={`scroll-mt-20 py-14 sm:py-16 transition-colors duration-300 ${
+          isDark ? 'bg-[#0B192C] text-white' : 'bg-white text-[#0F172A]'
+        }`}
+      >
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 space-y-6">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-              Interactive Workflows
+            <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#2563EB] dark:text-[#60A5FA]">
+              System Modules
             </div>
             <h2
               className={`font-heading text-2xl sm:text-3xl font-extrabold mt-1 ${
                 isDark ? 'text-white' : 'text-[#0B192C]'
               }`}
             >
-              Designed for speed and clarity
+              Dedicated workspaces for every role
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {HIGHLIGHTS.map((item) => {
-              const isSelected = item.id === activeTab;
-              return (
-                <MagneticWrapper key={item.id} strength={0.11} maxPull={8} damping={0.08}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={
-                      'px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
-                      (isSelected
-                        ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-[#2563EB]/25'
-                        : isDark
-                        ? 'bg-[#13294B] text-slate-200 border-white/15 hover:border-[#2563EB]'
-                        : 'bg-white text-[#0B192C] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]')
-                    }
-                  >
-                    {item.badge}
-                  </button>
-                </MagneticWrapper>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="nw-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#2563EB] text-xs font-semibold">
-              {currentHighlight.icon}
-              <span>{currentHighlight.badge}</span>
-            </div>
-
-            <h3
-              className={`font-heading text-2xl font-extrabold ${
-                isDark ? 'text-white' : 'text-[#0B192C]'
-              }`}
-            >
-              {currentHighlight.title}
-            </h3>
-
-            <p
-              className={`text-sm sm:text-base leading-relaxed ${
-                isDark ? 'text-slate-300' : 'text-[#475569]'
-              }`}
-            >
-              {currentHighlight.description}
-            </p>
-
-            <ul className="space-y-2.5 pt-1">
-              {currentHighlight.points.map((pt) => (
-                <li
-                  key={pt}
-                  className={`flex items-center gap-2.5 text-sm ${
-                    isDark ? 'text-slate-100' : 'text-[#0F172A]'
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {MODULES.map((mod) => (
+              <MagneticWrapper
+                key={mod.title}
+                strength={0.09}
+                maxPull={7}
+                damping={0.07}
+                className="h-full"
+              >
+                <Link
+                  to={mod.to}
+                  className={`rounded-3xl border p-5 h-full flex flex-col justify-between gap-4 transition group ${
+                    isDark
+                      ? 'bg-[#13294B] border-white/15 hover:border-[#2563EB] shadow-xl'
+                      : 'bg-slate-50 border-slate-200 hover:border-[#2563EB] hover:bg-white shadow-2xs'
                   }`}
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="pt-2 inline-block">
-              <MagneticWrapper strength={0.14} maxPull={9} damping={0.08}>
-                <Link to={currentHighlight.ctaTo} className="nw-btn-primary text-sm">
-                  <span>{currentHighlight.ctaLabel}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <div className="space-y-2.5">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center transition ${
+                        isDark
+                          ? 'bg-[#0B192C] border-white/10 text-[#60A5FA] group-hover:bg-[#2563EB] group-hover:text-white'
+                          : 'bg-[#EFF6FF] border-blue-100 text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white'
+                      }`}
+                    >
+                      {mod.icon}
+                    </div>
+                    <h3
+                      className={`font-heading text-base font-bold transition ${
+                        isDark
+                          ? 'text-white group-hover:text-[#60A5FA]'
+                          : 'text-[#0B192C] group-hover:text-[#2563EB]'
+                      }`}
+                    >
+                      {mod.title}
+                    </h3>
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {mod.desc}
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
+                    <span>Open Module</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </div>
                 </Link>
               </MagneticWrapper>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 rounded-2xl bg-[#0B192C] text-white p-6 space-y-4 shadow-lg border border-white/10">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
-                Live Pipeline
-              </span>
-              <span className="text-[11px] font-semibold text-[#60A5FA]">3-Step Flow</span>
-            </div>
-
-            <div className="space-y-2.5">
-              {currentHighlight.flowSteps.map((step, idx) => (
-                <div
-                  key={step}
-                  className="rounded-xl bg-[#13294B] border border-white/10 px-4 py-3 flex items-center gap-3"
-                >
-                  <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <span className="text-xs sm:text-sm font-semibold text-white">{step}</span>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed pt-1">
-              End-to-end traceability across every shift, service bay, and invoice with role-secured access.
-            </p>
+            ))}
           </div>
         </div>
       </section>
-
-      {/* Capabilities & Modules */}
-      <section id="modules" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pb-16 space-y-6">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-            System Modules
-          </div>
-          <h2
-            className={`font-heading text-2xl sm:text-3xl font-extrabold mt-1 ${
-              isDark ? 'text-white' : 'text-[#0B192C]'
-            }`}
-          >
-            Dedicated workspaces for every role
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MODULES.map((mod) => (
-            <MagneticWrapper
-              key={mod.title}
-              strength={0.09}
-              maxPull={7}
-              damping={0.07}
-              className="h-full"
-            >
-              <Link
-                to={mod.to}
-                className="nw-card p-5 h-full flex flex-col justify-between gap-4 hover:border-[#2563EB] hover:shadow-md transition group"
-              >
-                <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white flex items-center justify-center transition">
-                    {mod.icon}
-                  </div>
-                  <h3
-                    className={`font-heading text-base font-bold group-hover:text-[#2563EB] transition ${
-                      isDark ? 'text-white' : 'text-[#0B192C]'
-                    }`}
-                  >
-                    {mod.title}
-                  </h3>
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      isDark ? 'text-slate-300' : 'text-[#475569]'
-                    }`}
-                  >
-                    {mod.desc}
-                  </p>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB]">
-                  <span>Open Module</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            </MagneticWrapper>
-          ))}
-        </div>
-      </section>
-
       {/* Floating Magnetic WhatsApp Quick-Chat Button */}
       <div className="fixed bottom-6 right-6 z-40">
         <MagneticWrapper strength={0.22} maxPull={14} damping={0.08}>
