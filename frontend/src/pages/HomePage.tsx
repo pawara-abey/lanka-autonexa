@@ -70,6 +70,13 @@ interface RewardTier {
   bannerClass: string;
 }
 
+interface ServiceBrand {
+  id: string;
+  name: string;
+  code: string;
+  accentClass: string;
+}
+
 const STATION_STATS = [
   { value: '4', label: 'SERVICE BAYS' },
   { value: '4', label: 'FUEL PUMPS' },
@@ -84,6 +91,21 @@ const RIBBON_ITEMS = [
   'ALL MAKES & MODELS',
   'BOOK ONLINE IN 60 SECONDS',
   'LIVE JOB TRACKING',
+];
+
+const SL_BRANDS: ServiceBrand[] = [
+  { id: 'toyota', name: 'Toyota', code: 'TYT', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
+  { id: 'honda', name: 'Honda', code: 'HND', accentClass: 'text-[#93C5FD] border-white/15' },
+  { id: 'suzuki', name: 'Suzuki', code: 'SZK', accentClass: 'text-[#38BDF8] border-sky-400/30' },
+  { id: 'nissan', name: 'Nissan', code: 'NSN', accentClass: 'text-slate-200 border-white/15' },
+  { id: 'mitsubishi', name: 'Mitsubishi', code: 'MTB', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
+  { id: 'perodua', name: 'Perodua', code: 'PRD', accentClass: 'text-emerald-300 border-emerald-400/30' },
+  { id: 'hyundai', name: 'Hyundai', code: 'HYN', accentClass: 'text-[#93C5FD] border-white/15' },
+  { id: 'kia', name: 'Kia', code: 'KIA', accentClass: 'text-rose-300 border-rose-400/30' },
+  { id: 'daihatsu', name: 'Daihatsu', code: 'DHC', accentClass: 'text-amber-300 border-amber-400/30' },
+  { id: 'mazda', name: 'Mazda', code: 'MZD', accentClass: 'text-[#60A5FA] border-[#2563EB]/40' },
+  { id: 'bmw', name: 'BMW', code: 'BMW', accentClass: 'text-[#38BDF8] border-sky-400/30' },
+  { id: 'mercedes-benz', name: 'Mercedes-Benz', code: 'MBZ', accentClass: 'text-slate-200 border-white/20' },
 ];
 
 const FUEL_FEATURES = [
@@ -337,10 +359,12 @@ export const HomePage: React.FC = () => {
   const [imgFailed, setImgFailed] = useState<boolean>(false);
   const [fuelPresetId, setFuelPresetId] = useState<string>('p92');
   const [selectedTierId, setSelectedTierId] = useState<string>('gold');
+  const [selectedBrandId, setSelectedBrandId] = useState<string>('toyota');
   const [activeTab, setActiveTab] = useState<string>('fuel');
 
   const selectedNeed = CAR_NEEDS.find((n) => n.id === selectedNeedId) || CAR_NEEDS[0];
   const selectedFuel = FUEL_PRESETS.find((f) => f.id === fuelPresetId) || FUEL_PRESETS[0];
+  const selectedBrand = SL_BRANDS.find((b) => b.id === selectedBrandId) || SL_BRANDS[0];
   const currentHighlight = HIGHLIGHTS.find((item) => item.id === activeTab) || HIGHLIGHTS[0];
 
   const handleSelectNeed = (id: string) => {
@@ -374,6 +398,15 @@ export const HomePage: React.FC = () => {
           will-change: transform;
         }
         .autonexa-marquee-track:hover {
+          animation-play-state: paused;
+        }
+        .autonexa-brands-track {
+          display: flex;
+          width: max-content;
+          animation: autonexaMarqueeRtl 30s linear infinite;
+          will-change: transform;
+        }
+        .autonexa-brands-track:hover {
           animation-play-state: paused;
         }
       `}</style>
@@ -411,18 +444,18 @@ export const HomePage: React.FC = () => {
               Fuel 24/7
             </a>
             <a
+              href="#brands"
+              onClick={(e) => scrollToSection(e, 'brands')}
+              className="hover:text-white transition"
+            >
+              Brands
+            </a>
+            <a
               href="#rewards"
               onClick={(e) => scrollToSection(e, 'rewards')}
               className="hover:text-white transition"
             >
               Rewards
-            </a>
-            <a
-              href="#modules"
-              onClick={(e) => scrollToSection(e, 'modules')}
-              className="hover:text-white transition"
-            >
-              Modules
             </a>
           </nav>
 
@@ -912,6 +945,76 @@ export const HomePage: React.FC = () => {
                 </Link>
               </MagneticWrapper>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Right-to-Left Sliding Sri Lankan Vehicle Brands Bar */}
+      <section
+        id="brands"
+        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16 overflow-hidden"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+          <div className="text-center space-y-2">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#60A5FA]">
+              All Makes &amp; Models
+            </div>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Brands we service
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+              Popular Japanese, Korean, Malaysian, and European vehicles across Sri Lankan roads — serviced with proper diagnostics and genuine parts.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 relative overflow-hidden">
+          <div className="autonexa-brands-track items-stretch gap-4 px-2">
+            {[0, 1].map((loopIdx) => (
+              <div key={loopIdx} className="flex items-stretch gap-4 shrink-0">
+                {SL_BRANDS.map((brand) => {
+                  const isSelected = brand.id === selectedBrand.id;
+                  return (
+                    <button
+                      key={`${loopIdx}-${brand.id}`}
+                      type="button"
+                      onClick={() => setSelectedBrandId(brand.id)}
+                      className={
+                        'w-40 sm:w-44 rounded-2xl bg-[#13294B] border px-4 py-5 flex flex-col items-center justify-center gap-2.5 text-center transition cursor-pointer shrink-0 ' +
+                        (isSelected
+                          ? 'border-[#2563EB] bg-[#18335E] shadow-lg shadow-[#2563EB]/20'
+                          : 'border-white/10 hover:border-[#2563EB]/60 hover:bg-[#162F56]')
+                      }
+                    >
+                      <span
+                        className={`w-11 h-11 rounded-xl bg-[#091526] border flex items-center justify-center font-heading text-xs font-extrabold tracking-wider ${brand.accentClass}`}
+                      >
+                        {brand.code}
+                      </span>
+                      <span className="font-heading text-sm font-bold text-white whitespace-nowrap">
+                        {brand.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-6 flex justify-center">
+          <div className="inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#091526]/90 border border-white/10 px-4 py-2.5 text-xs text-slate-300">
+            <span>
+              Selected make: <strong className="text-white">{selectedBrand.name}</strong>
+            </span>
+            <span className="text-white/25">|</span>
+            <Link
+              to="/customer/dashboard"
+              className="inline-flex items-center gap-1 font-bold text-[#60A5FA] hover:text-white transition"
+            >
+              <span>Book {selectedBrand.name} Service</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>
