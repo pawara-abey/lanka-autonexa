@@ -9,7 +9,7 @@ interface ThemeContextValue {
   setThemeMode: (mode: ThemeMode) => void;
 }
 
-const STORAGE_KEY = 'lanka_autonexa_theme_mode';
+const STORAGE_KEY = 'lanka_autonexa_home_theme_mode';
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
@@ -47,16 +47,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const resolvedTheme: ResolvedTheme = themeMode === 'system' ? systemTheme : themeMode;
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (resolvedTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    root.dataset.theme = resolvedTheme;
-  }, [resolvedTheme]);
 
   const setThemeMode = (mode: ThemeMode) => {
     setThemeModeState(mode);

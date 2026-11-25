@@ -534,6 +534,7 @@ const MODULES = [
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
+  React.useEffect(() => { document.documentElement.classList.remove('dark'); delete document.documentElement.dataset.theme; }, []);
   const isDark = resolvedTheme === 'dark';
 
   const [selectedNeedId, setSelectedNeedId] = useState<string>('due-service');
