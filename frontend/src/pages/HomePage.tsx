@@ -172,7 +172,7 @@ export const HomePage: React.FC = () => {
                 {user.role}
               </span>
             )}
-            <MagneticWrapper strength={0.22}>
+            <MagneticWrapper strength={0.14} maxPull={9} damping={0.08}>
               <Link
                 to="/login"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-xs"
@@ -206,14 +206,14 @@ export const HomePage: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <MagneticWrapper strength={0.25}>
+              <MagneticWrapper strength={0.16} maxPull={11} damping={0.08}>
                 <Link to="/login" className="nw-btn-primary text-sm px-6 py-3 shadow-lg shadow-[#2563EB]/25">
                   <span>Get Started</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </MagneticWrapper>
 
-              <MagneticWrapper strength={0.2}>
+              <MagneticWrapper strength={0.13} maxPull={9} damping={0.08}>
                 <a
                   href="#workflows"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-[#13294B] hover:bg-[#1B3A69] text-white border border-white/15 transition"
@@ -243,7 +243,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3.5">
-                <MagneticWrapper strength={0.14}>
+                <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
                   <div className="rounded-xl bg-[#0B192C] p-4 border border-white/10 hover:border-[#2563EB]/60 transition">
                     <div className="text-xs text-slate-400">Fuel &amp; POS</div>
                     <div className="font-heading text-base font-bold text-white mt-1">
@@ -251,7 +251,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </MagneticWrapper>
-                <MagneticWrapper strength={0.14}>
+                <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
                   <div className="rounded-xl bg-[#0B192C] p-4 border border-white/10 hover:border-[#2563EB]/60 transition">
                     <div className="text-xs text-slate-400">Service Bays</div>
                     <div className="font-heading text-base font-bold text-white mt-1">
@@ -259,7 +259,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </MagneticWrapper>
-                <MagneticWrapper strength={0.14}>
+                <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
                   <div className="rounded-xl bg-[#0B192C] p-4 border border-white/10 hover:border-[#2563EB]/60 transition">
                     <div className="text-xs text-slate-400">Accounts</div>
                     <div className="font-heading text-base font-bold text-white mt-1">
@@ -267,7 +267,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </MagneticWrapper>
-                <MagneticWrapper strength={0.14}>
+                <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
                   <div className="rounded-xl bg-[#0B192C] p-4 border border-white/10 hover:border-[#2563EB]/60 transition">
                     <div className="text-xs text-slate-400">Customer Care</div>
                     <div className="font-heading text-base font-bold text-white mt-1">
@@ -285,7 +285,7 @@ export const HomePage: React.FC = () => {
       <section id="capabilities" className="max-w-7xl w-full mx-auto px-4 sm:px-8 pt-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {CAPABILITIES.map((cap) => (
-            <MagneticWrapper key={cap.title} strength={0.1} className="h-full">
+            <MagneticWrapper key={cap.title} strength={0.07} maxPull={6} damping={0.07} className="h-full">
               <div className="nw-card p-5 h-full flex items-start gap-3.5 hover:border-[#2563EB]/50 hover:shadow-md transition">
                 <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
                   {cap.icon}
@@ -316,7 +316,7 @@ export const HomePage: React.FC = () => {
             {HIGHLIGHTS.map((item) => {
               const isSelected = item.id === activeTab;
               return (
-                <MagneticWrapper key={item.id} strength={0.16}>
+                <MagneticWrapper key={item.id} strength={0.11} maxPull={8} damping={0.08}>
                   <button
                     type="button"
                     onClick={() => setActiveTab(item.id)}
@@ -360,7 +360,7 @@ export const HomePage: React.FC = () => {
             </ul>
 
             <div className="pt-2 inline-block">
-              <MagneticWrapper strength={0.22}>
+              <MagneticWrapper strength={0.14} maxPull={9} damping={0.08}>
                 <Link to={currentHighlight.ctaTo} className="nw-btn-primary text-sm">
                   <span>{currentHighlight.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -411,7 +411,7 @@ export const HomePage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {MODULES.map((mod) => (
-            <MagneticWrapper key={mod.title} strength={0.14} className="h-full">
+            <MagneticWrapper key={mod.title} strength={0.09} maxPull={7} damping={0.07} className="h-full">
               <Link
                 to={mod.to}
                 className="nw-card p-5 h-full flex flex-col justify-between gap-4 hover:border-[#2563EB] hover:shadow-md transition group"
@@ -437,7 +437,7 @@ export const HomePage: React.FC = () => {
 
       {/* Floating Magnetic WhatsApp Quick-Chat Button */}
       <div className="fixed bottom-6 right-6 z-40">
-        <MagneticWrapper strength={0.35}>
+        <MagneticWrapper strength={0.22} maxPull={14} damping={0.08}>
           <a
             href="https://wa.me/94710652335?text=Hello%20Lanka%20AutoNexa!%20I%20would%20like%20to%20inquire%20about%20your%20services."
             target="_blank"
