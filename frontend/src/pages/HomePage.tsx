@@ -995,22 +995,6 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-center pt-2">
-            <div className="rounded-2xl bg-[#13294B] border border-white/15 px-5 py-3.5 flex flex-wrap items-center justify-center gap-4 shadow-lg">
-              <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                Your car deserves a check-up
-              </span>
-              <MagneticWrapper strength={0.15} maxPull={9} damping={0.08}>
-                <Link
-                  to="/customer/dashboard"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition"
-                >
-                  <span>Book a Service</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </MagneticWrapper>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1121,22 +1105,6 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-center pt-2">
-            <div className="rounded-2xl bg-[#13294B] border border-white/15 px-5 py-3.5 flex flex-wrap items-center justify-center gap-4 shadow-lg">
-              <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                Your car deserves a check-up
-              </span>
-              <MagneticWrapper strength={0.15} maxPull={9} damping={0.08}>
-                <Link
-                  to="/customer/dashboard"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition"
-                >
-                  <span>Book a Service</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </MagneticWrapper>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
   Clock,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
 } from 'lucide-react';
-import { MagneticWrapper } from './MagneticWrapper';
 
 const WORKSHOP_BG_IMAGE =
   'https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=1600&q=80';
@@ -80,7 +78,7 @@ export const Footer: React.FC = () => {
                   <Phone className="w-4 h-4" />
                 </a>
                 <a
-                  href="mailto:support@lankaautonexa.lk"
+                  href="mailto:appawara2002@gmail.com"
                   aria-label="Email"
                   className="w-9 h-9 rounded-xl bg-[#13294B]/90 hover:bg-[#2563EB] border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition"
                 >
@@ -192,7 +190,12 @@ export const Footer: React.FC = () => {
 
               <div className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
-                <span className="break-all">support@lankaautonexa.lk</span>
+                <a
+                  href="mailto:appawara2002@gmail.com"
+                  className="hover:text-[#60A5FA] transition break-all"
+                >
+                  appawara2002@gmail.com
+                </a>
               </div>
 
               <div className="flex items-start gap-2.5">
@@ -206,26 +209,12 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright & Check-Up Pill */}
-        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        {/* Bottom Copyright & Developer Credit */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div>&copy; 2026 Lanka AutoNexa. All rights reserved.</div>
-
-          <div className="rounded-2xl bg-[#13294B]/95 border border-white/15 px-4 py-2 flex items-center gap-3 shadow-lg">
-            <span className="text-xs font-semibold text-slate-200">
-              Your car deserves a check-up
-            </span>
-            <MagneticWrapper strength={0.14} maxPull={8} damping={0.08}>
-              <Link
-                to="/customer/dashboard"
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition"
-              >
-                <span>Book a Service</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </MagneticWrapper>
+          <div className="text-slate-300 font-medium">
+            Developed by <span className="text-white font-semibold">Pawara abey</span>
           </div>
-
-          <div className="text-xs text-slate-400">Lanka AutoNexa Platform</div>
         </div>
       </div>
     </footer>
