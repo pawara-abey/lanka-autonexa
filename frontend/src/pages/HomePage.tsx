@@ -2,11 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
+  BatteryCharging,
   CarFront,
   CheckCircle2,
+  Clock,
   CreditCard,
+  Droplets,
   Fuel,
+  Gauge,
   HeadphonesIcon,
   Layers,
   LogIn,
@@ -33,6 +38,21 @@ interface FeatureHighlight {
   icon: React.ReactNode;
 }
 
+interface CarNeedOption {
+  id: string;
+  promptLabel: string;
+  badge: string;
+  serviceTitle: string;
+  description: string;
+  imageUrl: string;
+  tags: string[];
+  startingPrice: string;
+  duration: string;
+  ctaLabel: string;
+  ctaTo: string;
+  icon: React.ReactNode;
+}
+
 const STATION_STATS = [
   { value: '4', label: 'SERVICE BAYS' },
   { value: '4', label: 'FUEL PUMPS' },
@@ -47,6 +67,99 @@ const RIBBON_ITEMS = [
   'ALL MAKES & MODELS',
   'BOOK ONLINE IN 60 SECONDS',
   'LIVE JOB TRACKING',
+];
+
+const CAR_NEEDS: CarNeedOption[] = [
+  {
+    id: 'due-service',
+    promptLabel: 'Due for a service',
+    badge: 'WE RECOMMEND',
+    serviceTitle: 'Basic Mileage Service',
+    description: 'The regular check-up that keeps a healthy car healthy across daily city & highway runs.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1000&q=80',
+    tags: ['Oil top-up & fluid levels', 'Tyre pressure & tread', '25-point safety inspection'],
+    startingPrice: 'LKR 4,500',
+    duration: 'About 1h in the bay',
+    ctaLabel: 'Book this service',
+    ctaTo: '/customer/dashboard',
+    icon: <Gauge className="w-4 h-4" />,
+  },
+  {
+    id: 'oil-change',
+    promptLabel: 'Oil change',
+    badge: 'POPULAR PICK',
+    serviceTitle: 'Synthetic Engine Oil & Filter Change',
+    description: 'Fresh high-grade engine oil and OEM filter replacement to protect engine internals and smooth torque.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=1000&q=80',
+    tags: ['Full/semi synthetic oil', 'New oil filter seal', 'Engine bay wipe & check'],
+    startingPrice: 'LKR 7,800',
+    duration: 'About 45m in the bay',
+    ctaLabel: 'Book this service',
+    ctaTo: '/customer/dashboard',
+    icon: <Droplets className="w-4 h-4" />,
+  },
+  {
+    id: 'warning-light',
+    promptLabel: 'Warning light is on',
+    badge: 'DIAGNOSTIC BAY',
+    serviceTitle: 'OBD-II Computer Scan & Fault Check',
+    description: 'Pinpoint check-engine, ABS, or sensor alerts quickly using diagnostic telemetry before small issues grow.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1000&q=80',
+    tags: ['Live DTC fault code scan', 'Sensor & wiring check', 'Clear repair estimate'],
+    startingPrice: 'LKR 3,500',
+    duration: 'About 40m in the bay',
+    ctaLabel: 'Book this service',
+    ctaTo: '/customer/dashboard',
+    icon: <AlertTriangle className="w-4 h-4" />,
+  },
+  {
+    id: 'brakes',
+    promptLabel: 'Brakes squeak or feel soft',
+    badge: 'SAFETY PRIORITY',
+    serviceTitle: 'Brake Pad, Disc & Hydraulic Inspection',
+    description: 'Restore crisp pedal response and confident stopping power with thorough brake pad and caliper checks.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80',
+    tags: ['Pad thickness measure', 'Brake fluid moisture test', 'Calipers & rotor check'],
+    startingPrice: 'LKR 5,200',
+    duration: 'About 1h in the bay',
+    ctaLabel: 'Book this service',
+    ctaTo: '/customer/dashboard',
+    icon: <Wrench className="w-4 h-4" />,
+  },
+  {
+    id: 'hybrid-check',
+    promptLabel: 'Hybrid battery check',
+    badge: 'HYBRID SPECIALISTS',
+    serviceTitle: 'Hybrid HV Battery & Cooling Health Check',
+    description: 'Monitor hybrid battery block balance, inverter health, and cooling fan airflow for peak fuel economy.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1000&q=80',
+    tags: ['HV pack voltage balance', 'Cooling duct inspection', 'Fuel efficiency report'],
+    startingPrice: 'LKR 6,500',
+    duration: 'About 1h 15m in the bay',
+    ctaLabel: 'Book this service',
+    ctaTo: '/customer/dashboard',
+    icon: <BatteryCharging className="w-4 h-4" />,
+  },
+  {
+    id: 'just-fuel',
+    promptLabel: 'I just need fuel',
+    badge: '24/7 FORECOURT',
+    serviceTitle: 'Express Fuel POS & Tank Refill',
+    description: 'Drive straight onto our pumps for fast fuel dispensing, tank level monitoring, and instant LKR receipts.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1545262810-77515befe149?auto=format&fit=crop&w=1000&q=80',
+    tags: ['Multi-pump fast lanes', 'Instant printed/digital receipt', 'Live station stock'],
+    startingPrice: 'LKR 380 / L',
+    duration: 'Instant pump service',
+    ctaLabel: 'Open Fuel POS',
+    ctaTo: '/fuel/dashboard',
+    icon: <Fuel className="w-4 h-4" />,
+  },
 ];
 
 const HIGHLIGHTS: FeatureHighlight[] = [
@@ -147,9 +260,17 @@ const MODULES = [
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
+  const [selectedNeedId, setSelectedNeedId] = useState<string>('due-service');
+  const [imgFailed, setImgFailed] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>('fuel');
 
+  const selectedNeed = CAR_NEEDS.find((n) => n.id === selectedNeedId) || CAR_NEEDS[0];
   const currentHighlight = HIGHLIGHTS.find((item) => item.id === activeTab) || HIGHLIGHTS[0];
+
+  const handleSelectNeed = (id: string) => {
+    setSelectedNeedId(id);
+    setImgFailed(false);
+  };
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -199,6 +320,13 @@ export const HomePage: React.FC = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+            <a
+              href="#car-needs"
+              onClick={(e) => scrollToSection(e, 'car-needs')}
+              className="hover:text-white transition"
+            >
+              Services
+            </a>
             <a
               href="#capabilities"
               onClick={(e) => scrollToSection(e, 'capabilities')}
@@ -275,10 +403,10 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <MagneticWrapper strength={0.16} maxPull={11} damping={0.08}>
                 <Link
-                  to="/login"
+                  to="/customer/dashboard"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-lg shadow-[#2563EB]/30"
                 >
-                  <span>Get Started</span>
+                  <span>Book a Service</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </MagneticWrapper>
@@ -441,6 +569,153 @@ export const HomePage: React.FC = () => {
                 ))}
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* What Does Your Car Need? Interactive Service Matcher */}
+      <section
+        id="car-needs"
+        className="scroll-mt-20 bg-[#0B192C] text-white border-b border-white/10 py-14 sm:py-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Need Buttons */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="space-y-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#60A5FA]">
+                  Not sure what to book?
+                </div>
+                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                  What does your car need?
+                </h2>
+                <div className="w-10 h-1 rounded-full bg-[#2563EB]" />
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                  Pick what&apos;s going on and we&apos;ll show you the right service, starting price, and estimated bay time.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {CAR_NEEDS.map((need) => {
+                  const active = need.id === selectedNeed.id;
+                  return (
+                    <button
+                      key={need.id}
+                      type="button"
+                      onClick={() => handleSelectNeed(need.id)}
+                      className={
+                        'w-full text-left px-4 py-3.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2.5 transition cursor-pointer ' +
+                        (active
+                          ? 'bg-[#13294B] border-[#2563EB] text-white shadow-md shadow-[#2563EB]/20'
+                          : 'bg-[#0F2240]/80 border-white/10 text-slate-300 hover:border-[#2563EB]/60 hover:text-white')
+                      }
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className={active ? 'text-[#60A5FA]' : 'text-slate-400'}>
+                          {need.icon}
+                        </span>
+                        <span className="truncate">{need.promptLabel}</span>
+                      </span>
+                      {active && (
+                        <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Service Detail + Photo Card */}
+            <div className="lg:col-span-7">
+              <div className="rounded-3xl bg-[#13294B] border border-white/15 overflow-hidden shadow-2xl">
+                <div className="relative h-52 sm:h-60 bg-[#091526] overflow-hidden">
+                  {!imgFailed ? (
+                    <img
+                      src={selectedNeed.imageUrl}
+                      alt={selectedNeed.serviceTitle}
+                      onError={() => setImgFailed(true)}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#13294B] via-[#1D4ED8]/30 to-[#0B192C] flex items-center justify-center text-[#93C5FD]">
+                      <Wrench className="w-12 h-12 opacity-70" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#13294B] via-[#13294B]/30 to-transparent" />
+                  <div className="absolute top-4 left-4">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#0B192C]/85 text-[#93C5FD] border border-white/15 backdrop-blur-xs">
+                      {selectedNeed.badge}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-7 space-y-5">
+                  <div className="space-y-1.5">
+                    <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-white">
+                      {selectedNeed.serviceTitle}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      {selectedNeed.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {selectedNeed.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B192C]/85 border border-white/10 text-[11px] font-semibold text-slate-200"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+                        <span>{tag}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                        Starting from
+                      </div>
+                      <div className="font-heading text-2xl font-extrabold text-white mt-0.5">
+                        {selectedNeed.startingPrice}
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 text-xs text-slate-300 mt-1">
+                        <Clock className="w-3.5 h-3.5 text-[#60A5FA]" />
+                        <span>{selectedNeed.duration}</span>
+                      </div>
+                    </div>
+
+                    <MagneticWrapper strength={0.15} maxPull={10} damping={0.08}>
+                      <Link
+                        to={selectedNeed.ctaTo}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-lg shadow-[#2563EB]/30"
+                      >
+                        <span>{selectedNeed.ctaLabel}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </MagneticWrapper>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Check-Up Callout Strip */}
+          <div className="flex justify-center pt-2">
+            <div className="rounded-2xl bg-[#13294B] border border-white/15 px-5 py-3.5 flex flex-wrap items-center justify-center gap-4 shadow-lg">
+              <span className="text-xs sm:text-sm font-semibold text-slate-200">
+                Your car deserves a check-up
+              </span>
+              <MagneticWrapper strength={0.15} maxPull={9} damping={0.08}>
+                <Link
+                  to="/customer/dashboard"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition"
+                >
+                  <span>Book a Service</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </MagneticWrapper>
+            </div>
           </div>
         </div>
       </section>
