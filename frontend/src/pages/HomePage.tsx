@@ -33,6 +33,22 @@ interface FeatureHighlight {
   icon: React.ReactNode;
 }
 
+const STATION_STATS = [
+  { value: '4', label: 'SERVICE BAYS' },
+  { value: '4', label: 'FUEL PUMPS' },
+  { value: '24/7', label: 'FUEL STATION' },
+  { value: '16+', label: 'BRANDS SERVICED' },
+];
+
+const RIBBON_ITEMS = [
+  'GENUINE SPARE PARTS',
+  '24-HOUR FUEL STATION',
+  'HYBRID SPECIALISTS',
+  'ALL MAKES & MODELS',
+  'BOOK ONLINE IN 60 SECONDS',
+  'LIVE JOB TRACKING',
+];
+
 const HIGHLIGHTS: FeatureHighlight[] = [
   {
     id: 'fuel',
@@ -145,6 +161,26 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      <style>{`
+        @keyframes autonexaMarqueeRtl {
+          0% {
+            transform: translate3d(0%, 0, 0);
+          }
+          100% {
+            transform: translate3d(-50%, 0, 0);
+          }
+        }
+        .autonexa-marquee-track {
+          display: flex;
+          width: max-content;
+          animation: autonexaMarqueeRtl 24s linear infinite;
+          will-change: transform;
+        }
+        .autonexa-marquee-track:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 bg-[#0B192C]/95 backdrop-blur-md text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
@@ -207,8 +243,7 @@ export const HomePage: React.FC = () => {
       </header>
 
       {/* Editorial Bento Hero Section */}
-      <section className="bg-[#0B192C] text-white border-b border-white/10 relative overflow-hidden">
-        {/* Subtle Grid & Electric Blue Glow */}
+      <section className="bg-[#0B192C] text-white relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{
@@ -287,7 +322,6 @@ export const HomePage: React.FC = () => {
           {/* Right Bento Visual Showcase */}
           <div className="lg:col-span-6 relative">
             <div className="grid grid-cols-12 gap-3.5 items-stretch">
-              {/* Primary Tall Bay Card */}
               <MagneticWrapper strength={0.08} maxPull={6} damping={0.07} className="col-span-7">
                 <div className="relative h-full min-h-[270px] rounded-3xl bg-gradient-to-br from-[#13294B] via-[#0F2240] to-[#091526] border border-white/15 p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
                   <div className="flex items-center justify-between gap-2">
@@ -322,7 +356,6 @@ export const HomePage: React.FC = () => {
                 </div>
               </MagneticWrapper>
 
-              {/* Right Column Stacked Bento Cards */}
               <div className="col-span-5 flex flex-col gap-3.5">
                 <MagneticWrapper strength={0.09} maxPull={7} damping={0.07}>
                   <div className="rounded-3xl bg-[#13294B] border border-white/15 p-4 space-y-2.5 shadow-xl">
@@ -362,7 +395,6 @@ export const HomePage: React.FC = () => {
                   </div>
                 </MagneticWrapper>
 
-                {/* Status Pill Card */}
                 <div className="rounded-2xl bg-[#091526] border border-[#2563EB]/40 px-4 py-3 flex items-center gap-3 shadow-lg">
                   <CheckCircle2 className="w-4 h-4 text-[#60A5FA] shrink-0" />
                   <div className="min-w-0">
@@ -374,6 +406,41 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* 4-Column Station Stats Strip */}
+        <div className="relative border-t border-white/10 bg-[#091526]/90">
+          <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+            {STATION_STATS.map((stat) => (
+              <div key={stat.label} className="px-4 py-6 text-center">
+                <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  {stat.value}
+                </div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-300 mt-1">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right-to-Left Sliding Electric Blue Ribbon */}
+        <div className="relative bg-[#2563EB] text-white overflow-hidden py-2.5 border-t border-white/15">
+          <div className="autonexa-marquee-track items-center">
+            {[0, 1].map((loopIdx) => (
+              <div key={loopIdx} className="flex items-center shrink-0">
+                {RIBBON_ITEMS.map((item) => (
+                  <div
+                    key={`${loopIdx}-${item}`}
+                    className="inline-flex items-center gap-5 px-5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] whitespace-nowrap"
+                  >
+                    <span>{item}</span>
+                    <span className="text-white/75 text-[10px]">&#9670;</span>
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>
