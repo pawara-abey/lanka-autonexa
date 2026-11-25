@@ -134,6 +134,14 @@ export const HomePage: React.FC = () => {
 
   const currentHighlight = HIGHLIGHTS.find((item) => item.id === activeTab) || HIGHLIGHTS[0];
 
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       {/* Top Navbar */}
@@ -154,13 +162,13 @@ export const HomePage: React.FC = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
-            <a href="#capabilities" className="hover:text-white transition">
+            <a href="#capabilities" onClick={(e) => scrollToSection(e, 'capabilities')} className="hover:text-white transition">
               Capabilities
             </a>
-            <a href="#workflows" className="hover:text-white transition">
+            <a href="#workflows" onClick={(e) => scrollToSection(e, 'workflows')} className="hover:text-white transition">
               Workflows
             </a>
-            <a href="#modules" className="hover:text-white transition">
+            <a href="#modules" onClick={(e) => scrollToSection(e, 'modules')} className="hover:text-white transition">
               Modules
             </a>
           </nav>
@@ -282,7 +290,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Core Capabilities */}
-      <section id="capabilities" className="max-w-7xl w-full mx-auto px-4 sm:px-8 pt-14">
+      <section id="capabilities" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {CAPABILITIES.map((cap) => (
             <MagneticWrapper key={cap.title} strength={0.07} maxPull={6} damping={0.07} className="h-full">
@@ -301,7 +309,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Interactive Workflow Showcase */}
-      <section id="workflows" className="max-w-7xl w-full mx-auto px-4 sm:px-8 py-14 space-y-8">
+      <section id="workflows" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 py-14 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
@@ -399,7 +407,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Capabilities & Modules */}
-      <section id="modules" className="max-w-7xl w-full mx-auto px-4 sm:px-8 pb-16 space-y-6">
+      <section id="modules" className="scroll-mt-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pb-16 space-y-6">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
             System Modules
