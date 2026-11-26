@@ -24,6 +24,7 @@ com\autonexa\billing\model\Invoice.class
 com\autonexa\servicejob\model\ServiceBooking.class
 com\autonexa\inventory\model\JobPartUsage.class
 com\autonexa\servicejob\dto\VehicleResponse.class
+com\autonexa\servicejob\service\TechnicianAssignmentService.class
 com\autonexa\fuel\model\FuelPump.class
 com\autonexa\security\JwtService.class
 com\autonexa\servicejob\model\BookingStatus.class

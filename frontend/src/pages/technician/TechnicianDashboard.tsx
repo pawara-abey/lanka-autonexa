@@ -1,14 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, RefreshCw, Save, Wrench } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
-import { useAuth } from '../../contexts/AuthContext';
 import { serviceJobService } from '../../services/serviceJobService';
 import type { ApiError } from '../../types/auth';
 import type { JobCardItem, JobCardStatus } from '../../types/serviceJob';
 
-export const TechnicianDashboard: React.FC = () => {
-  const { user } = useAuth();
+const TECHNICIAN_OPTIONS = [
+  'Kasun Silva',
+  'Nuwan Perera',
+  'Chaminda Bandara',
+  'Ruwan Jayasinghe',
+  'Lahiru Wickramasinghe',
+];
 
+const formatCostInput = (val?: number | null): string => {
+  const num = Number(val ?? 0);
+  return num > 0 ? String(num) : '';
+};
+
+const normalizeTechnicianName = (raw?: string | null): string => {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.includes('@')) return '';
+  return trimmed;
+};
+
+export const TechnicianDashboard: React.FC = () => {
   const [jobs, setJobs] = useState<JobCardItem[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -18,20 +35,20 @@ export const TechnicianDashboard: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [bayNumber, setBayNumber] = useState('');
-  const [technicianEmail, setTechnicianEmail] = useState('');
+  const [technicianName, setTechnicianName] = useState('');
   const [status, setStatus] = useState<JobCardStatus>('PENDING');
   const [diagnosticNotes, setDiagnosticNotes] = useState('');
-  const [labourCost, setLabourCost] = useState('0');
-  const [partsCost, setPartsCost] = useState('0');
+  const [labourCost, setLabourCost] = useState('');
+  const [partsCost, setPartsCost] = useState('');
 
   const applyJobToForm = (job: JobCardItem) => {
     setSelectedJobId(job.id);
     setBayNumber(job.bayNumber ?? '');
-    setTechnicianEmail(job.technicianEmail ?? user?.email ?? '');
+    setTechnicianName(normalizeTechnicianName(job.technicianEmail));
     setStatus(job.status);
     setDiagnosticNotes(job.diagnosticNotes ?? '');
-    setLabourCost(String(job.labourCost ?? 0));
-    setPartsCost(String(job.partsCost ?? 0));
+    setLabourCost(formatCostInput(job.labourCost));
+    setPartsCost(formatCostInput(job.partsCost));
   };
 
   const loadJobs = useCallback(async () => {
@@ -51,7 +68,7 @@ export const TechnicianDashboard: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedJobId, user?.email]);
+  }, [selectedJobId]);
 
   useEffect(() => {
     loadJobs();
@@ -68,8 +85,8 @@ export const TechnicianDashboard: React.FC = () => {
     const base = Number(activeJob?.totalCost ?? 0);
     const prevLab = Number(activeJob?.labourCost ?? 0);
     const prevPrt = Number(activeJob?.partsCost ?? 0);
-    const nextLab = Math.max(0, parseFloat(labourCost) || 0);
-    const nextPrt = Math.max(0, parseFloat(partsCost) || 0);
+    const nextLab = labourCost.trim() === '' ? 0 : Math.max(0, parseFloat(labourCost) || 0);
+    const nextPrt = partsCost.trim() === '' ? 0 : Math.max(0, parseFloat(partsCost) || 0);
     return Math.max(0, base - prevLab - prevPrt + nextLab + nextPrt);
   }, [activeJob, labourCost, partsCost]);
 
@@ -79,8 +96,8 @@ export const TechnicianDashboard: React.FC = () => {
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    const lab = parseFloat(labourCost);
-    const prt = parseFloat(partsCost);
+    const lab = labourCost.trim() === '' ? 0 : parseFloat(labourCost);
+    const prt = partsCost.trim() === '' ? 0 : parseFloat(partsCost);
     if (Number.isNaN(lab) || lab < 0 || Number.isNaN(prt) || prt < 0) {
       setErrorMsg('Labour and parts costs must be valid non-negative numbers.');
       return;
@@ -90,7 +107,7 @@ export const TechnicianDashboard: React.FC = () => {
     try {
       const updated = await serviceJobService.updateJobCard(selectedJobId, {
         bayNumber: bayNumber.trim(),
-        technicianEmail: technicianEmail.trim(),
+        technicianEmail: technicianName.trim(),
         status,
         diagnosticNotes: diagnosticNotes.trim(),
         labourCost: lab,
@@ -166,6 +183,7 @@ export const TechnicianDashboard: React.FC = () => {
           <div className="space-y-2.5 max-h-[520px] overflow-y-auto">
             {filteredJobs.map((j) => {
               const isSelected = j.id === selectedJobId;
+              const techDisplay = normalizeTechnicianName(j.technicianEmail);
               return (
                 <button
                   key={j.id}
@@ -186,6 +204,7 @@ export const TechnicianDashboard: React.FC = () => {
                   </div>
                   <div className="text-xs text-[#475569] mt-0.5">
                     {j.vehicleSummary} | Bay: {j.bayNumber || 'TBD'}
+                    {techDisplay ? ` | Tech: ${techDisplay}` : ''}
                   </div>
                 </button>
               );
@@ -246,13 +265,21 @@ export const TechnicianDashboard: React.FC = () => {
                   <label className="block text-xs font-semibold text-[#0B192C] mb-1.5">
                     Assigned Technician
                   </label>
-                  <input
-                    type="email"
-                    value={technicianEmail}
-                    onChange={(e) => setTechnicianEmail(e.target.value)}
-                    placeholder="tech@autonexa.lk"
-                    className="nw-input"
-                  />
+                  <select
+                    value={technicianName}
+                    onChange={(e) => setTechnicianName(e.target.value)}
+                    className="nw-input bg-white"
+                  >
+                    <option value="">-- Select Technician --</option>
+                    {TECHNICIAN_OPTIONS.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                    {technicianName && !TECHNICIAN_OPTIONS.includes(technicianName) && (
+                      <option value={technicianName}>{technicianName}</option>
+                    )}
+                  </select>
                 </div>
 
                 <div>
@@ -284,6 +311,7 @@ export const TechnicianDashboard: React.FC = () => {
                     min="0"
                     value={labourCost}
                     onChange={(e) => setLabourCost(e.target.value)}
+                    placeholder="0.00"
                     className="nw-input"
                   />
                 </div>
@@ -297,6 +325,7 @@ export const TechnicianDashboard: React.FC = () => {
                     min="0"
                     value={partsCost}
                     onChange={(e) => setPartsCost(e.target.value)}
+                    placeholder="0.00"
                     className="nw-input"
                   />
                 </div>
