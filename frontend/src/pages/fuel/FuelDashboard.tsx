@@ -330,6 +330,8 @@ export const FuelDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
           {fuelTypes.map((ft) => {
+            const isEmpty = Number(ft.stockLitres) <= 0;
+            const isLow = !isEmpty && Boolean(ft.lowStock);
             const pct =
               ft.tankCapacityLitres > 0
                 ? Math.min(100, Math.round((ft.stockLitres / ft.tankCapacityLitres) * 100))
@@ -338,35 +340,62 @@ export const FuelDashboard: React.FC = () => {
               <div
                 key={ft.id}
                 className={
-                  'rounded-2xl border p-4 transition ' +
-                  (ft.lowStock
-                    ? 'border-2 border-red-500 ring-2 ring-red-500/30 bg-red-50/70'
+                  'rounded-2xl border p-4 transition flex flex-col justify-between ' +
+                  (isEmpty
+                    ? 'border-2 border-red-600 ring-2 ring-red-600/30 bg-red-50/80'
+                    : isLow
+                    ? 'border-2 border-red-500 ring-2 ring-red-500/25 bg-red-50/50'
                     : 'border-[#E2E8F0] bg-[#F8FAFC]')
                 }
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-mono font-semibold text-[#475569]">
-                    {ft.code}
-                  </span>
-                  {ft.lowStock && (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white">
-                      LOW STOCK
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                      {ft.code}
                     </span>
+                    {isEmpty ? (
+                      <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-700 text-white tracking-wide">
+                        OUT OF STOCK
+                      </span>
+                    ) : isLow ? (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white">
+                        LOW STOCK
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="font-heading text-sm font-bold text-[#0B192C] mt-1">
+                    {ft.name}
+                  </div>
+                  <div className="font-heading text-base font-extrabold text-[#2563EB] mt-1">
+                    LKR {Number(ft.unitPrice).toLocaleString(undefined, { minimumFractionDigits: 2 })} / L
+                  </div>
+                  <div className="text-xs text-[#475569] mt-2">
+                    Stock:{' '}
+                    <strong className={isEmpty ? 'text-red-700' : 'text-[#0B192C]'}>
+                      {ft.stockLitres.toLocaleString()} L
+                    </strong>{' '}
+                    / {ft.tankCapacityLitres.toLocaleString()} L
+                  </div>
+                  {isEmpty && (
+                    <div className="text-[11px] font-bold text-red-700 bg-red-100/90 border border-red-300 rounded-lg px-2.5 py-1 mt-2">
+                      Tank empty — refill required before dispensing
+                    </div>
                   )}
-                </div>
-                <div className="font-heading text-sm font-bold text-[#0B192C] mt-1">
-                  {ft.name}
-                </div>
-                <div className="text-sm font-bold text-[#2563EB] mt-1">
-                  LKR {ft.unitPrice.toFixed(2)} / L
-                </div>
-                <div className="text-xs text-[#475569] mt-2">
-                  Stock: <strong className="text-[#0B192C]">{ft.stockLitres.toLocaleString()} L</strong>{' '}
-                  / {ft.tankCapacityLitres.toLocaleString()} L
+                  {isLow && (
+                    <div className="text-[11px] font-semibold text-red-600 mt-1.5">
+                      Low tank reserve — refill soon
+                    </div>
+                  )}
                 </div>
                 <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2.5">
                   <div
-                    className={ft.lowStock ? 'h-full bg-red-600' : 'h-full bg-[#2563EB]'}
+                    className={
+                      isEmpty
+                        ? 'h-full bg-red-700'
+                        : isLow
+                        ? 'h-full bg-red-600'
+                        : 'h-full bg-[#2563EB]'
+                    }
                     style={{ width: String(pct) + '%' }}
                   />
                 </div>
