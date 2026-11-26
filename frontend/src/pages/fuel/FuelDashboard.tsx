@@ -274,10 +274,34 @@ export const FuelDashboard: React.FC = () => {
             {summary?.totalTransactions ?? 0}
           </div>
         </div>
-        <div className="nw-card p-5 bg-[#0B192C] text-white border-[#0B192C]">
-          <div className="text-xs font-semibold text-[#93C5FD]">Low Stock Alerts</div>
-          <div className="font-heading text-2xl font-extrabold text-white mt-1">
+        <div
+          className={
+            'nw-card p-5 transition ' +
+            ((summary?.lowStockFuelCount ?? 0) > 0
+              ? 'border-2 border-red-500 ring-2 ring-red-500/20 bg-red-50/40'
+              : 'border-slate-200 bg-white')
+          }
+        >
+          <div
+            className={
+              'text-xs font-semibold ' +
+              ((summary?.lowStockFuelCount ?? 0) > 0 ? 'text-red-600' : 'text-[#475569]')
+            }
+          >
+            Low Stock Alerts
+          </div>
+          <div
+            className={
+              'font-heading text-2xl font-extrabold mt-1 ' +
+              ((summary?.lowStockFuelCount ?? 0) > 0 ? 'text-red-600' : 'text-[#0B192C]')
+            }
+          >
             {summary?.lowStockFuelCount ?? 0}
+          </div>
+          <div className="text-[11px] text-[#64748B] mt-1">
+            {(summary?.lowStockFuelCount ?? 0) > 0
+              ? 'Fuel tank(s) need refill'
+              : 'All tanks at normal level'}
           </div>
         </div>
       </div>
