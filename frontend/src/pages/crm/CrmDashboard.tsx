@@ -1,12 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  Clock,
+  Fuel,
   MessageSquare,
+  Receipt,
   RefreshCw,
   Search,
   Send,
+  Sparkles,
   Star,
+  Wrench,
 } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { apiRequest } from '../../services/apiClient';
@@ -24,17 +30,44 @@ interface FeedbackItem {
   createdAt?: string;
 }
 
+const CATEGORIES = [
+  { value: 'SERVICE_QUALITY', label: 'Service Quality', icon: Wrench },
+  { value: 'FUEL_POS', label: 'Fuel POS', icon: Fuel },
+  { value: 'BILLING', label: 'Billing', icon: Receipt },
+  { value: 'WAIT_TIME', label: 'Wait Time', icon: Clock },
+] as const;
+
+const RATING_LABELS: Record<number, { text: string; color: string }> = {
+  1: { text: 'Critical', color: 'text-rose-600 bg-rose-50 border-rose-200' },
+  2: { text: 'Poor', color: 'text-orange-600 bg-orange-50 border-orange-200' },
+  3: { text: 'Average', color: 'text-amber-700 bg-amber-50 border-amber-200' },
+  4: { text: 'Good', color: 'text-sky-700 bg-sky-50 border-sky-200' },
+  5: { text: 'Excellent', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+};
+
+const QUICK_REPLIES = [
+  'Thank you for your valuable feedback! We look forward to serving you again.',
+  'We sincerely apologize for the inconvenience and have shared this with our service lead.',
+  'Your billing inquiry has been reviewed and resolved. Please contact us for any further help.',
+];
+
+function formatCategoryLabel(cat: string): string {
+  const found = CATEGORIES.find((c) => c.value === cat);
+  return found ? found.label : cat.replace(/_/g, ' ');
+}
+
 export const CrmDashboard: React.FC = () => {
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [bookingCode, setBookingCode] = useState('');
-  const [rating, setRating] = useState('5');
-  const [category, setCategory] = useState('SERVICE_QUALITY');
+  const [rating, setRating] = useState<number>(5);
+  const [category, setCategory] = useState<string>('SERVICE_QUALITY');
   const [comments, setComments] = useState('');
   const [responses, setResponses] = useState<Record<number, string>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'RESOLVED'>('ALL');
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
@@ -46,6 +79,8 @@ export const CrmDashboard: React.FC = () => {
       setItems(Array.isArray(data) ? data : []);
     } catch {
       setErrMsg('Failed to load customer feedback.');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -53,23 +88,36 @@ export const CrmDashboard: React.FC = () => {
     loadFeedback();
   }, [loadFeedback]);
 
-  const avgRating = useMemo(() => {
-    if (items.length === 0) return '0.0';
-    const sum = items.reduce((acc, i) => acc + Number(i.rating || 0), 0);
-    return (sum / items.length).toFixed(1);
+  const stats = useMemo(() => {
+    const total = items.length;
+    const resolved = items.filter((i) => i.status === 'RESOLVED').length;
+    const open = total - resolved;
+    const avg =
+      total === 0
+        ? 0
+        : items.reduce((acc, i) => acc + Number(i.rating || 0), 0) / total;
+    return {
+      total,
+      resolved,
+      open,
+      avgDisplay: avg.toFixed(1),
+      avgNumeric: avg,
+    };
   }, [items]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return items.filter((fb) => {
+      const isResolved = fb.status === 'RESOLVED';
       const matchesStatus =
         statusFilter === 'ALL' ||
-        (statusFilter === 'RESOLVED' ? fb.status === 'RESOLVED' : fb.status !== 'RESOLVED');
+        (statusFilter === 'RESOLVED' ? isResolved : !isResolved);
       const matchesQuery =
         !q ||
         fb.customerName.toLowerCase().includes(q) ||
         fb.customerEmail.toLowerCase().includes(q) ||
         (fb.bookingCode && fb.bookingCode.toLowerCase().includes(q)) ||
+        fb.category.toLowerCase().includes(q) ||
         fb.comments.toLowerCase().includes(q);
       return matchesStatus && matchesQuery;
     });
@@ -87,7 +135,7 @@ export const CrmDashboard: React.FC = () => {
           customerName: customerName.trim(),
           customerEmail: customerEmail.trim(),
           bookingCode: bookingCode.trim() || null,
-          rating: parseInt(rating, 10) || 5,
+          rating,
           category,
           comments: comments.trim(),
         }),
@@ -95,8 +143,9 @@ export const CrmDashboard: React.FC = () => {
       setCustomerName('');
       setCustomerEmail('');
       setBookingCode('');
+      setRating(5);
       setComments('');
-      setMsg('Customer feedback logged.');
+      setMsg('Customer feedback logged successfully.');
       await loadFeedback();
     } catch {
       setErrMsg('Failed to submit feedback.');
@@ -116,7 +165,12 @@ export const CrmDashboard: React.FC = () => {
         method: 'PATCH',
         body: JSON.stringify({ croResponse: reply, status: 'RESOLVED' }),
       });
-      setMsg('CRO response saved.');
+      setResponses((prev) => {
+        const copy = { ...prev };
+        delete copy[id];
+        return copy;
+      });
+      setMsg('CRO response saved and case marked as RESOLVED.');
       await loadFeedback();
     } catch {
       setErrMsg('Failed to save response.');
@@ -140,103 +194,216 @@ export const CrmDashboard: React.FC = () => {
         </div>
       )}
 
+      {/* Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="nw-card p-5">
-          <div className="text-xs font-semibold text-[#475569]">Total Feedback Entries</div>
-          <div className="font-heading text-2xl font-extrabold text-[#0B192C] mt-1">
-            {items.length}
+        <div className="nw-card p-5 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.08)]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#475569]">Total Feedback Entries</span>
+            <span className="w-7 h-7 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <MessageSquare className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <div className="font-heading text-2xl font-extrabold text-[#0B192C] mt-1.5">
+            {stats.total}
+          </div>
+          <div className="text-[11px] text-[#64748B] mt-1">
+            {stats.resolved} resolved cases logged
           </div>
         </div>
-        <div className="nw-card p-5">
-          <div className="text-xs font-semibold text-[#475569]">Average Rating</div>
-          <div className="font-heading text-2xl font-extrabold text-[#2563EB] mt-1 flex items-center gap-1.5">
-            <span>{avgRating}</span>
-            <Star className="w-5 h-5 fill-[#2563EB] text-[#2563EB]" />
+
+        <div className="nw-card p-5 shadow-[0_8px_24px_-10px_rgba(37,99,235,0.12)]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#475569]">Customer Satisfaction</span>
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Star
+                  key={s}
+                  className={
+                    'w-3.5 h-3.5 ' +
+                    (s <= Math.round(stats.avgNumeric)
+                      ? 'fill-amber-400 text-amber-400'
+                      : 'text-slate-300')
+                  }
+                />
+              ))}
+            </div>
+          </div>
+          <div className="font-heading text-2xl font-extrabold text-[#2563EB] mt-1.5 flex items-baseline gap-1.5">
+            <span>{stats.avgDisplay}</span>
+            <span className="text-xs font-semibold text-[#64748B]">/ 5.0</span>
+          </div>
+          <div className="text-[11px] text-[#64748B] mt-1">
+            Overall service &amp; forecourt rating
           </div>
         </div>
-        <div className="nw-card p-5 bg-[#0B192C] text-white border-[#0B192C]">
-          <div className="text-xs font-semibold text-[#93C5FD]">Open Cases</div>
-          <div className="font-heading text-2xl font-extrabold text-white mt-1">
-            {items.filter((i) => i.status !== 'RESOLVED').length}
+
+        <div className="nw-card p-5 !bg-gradient-to-br !from-amber-50/90 !via-white !to-white border-amber-200 shadow-[0_10px_28px_-10px_rgba(217,119,6,0.18)]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-amber-800">Open Follow-Up Cases</span>
+            <span className="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+              <AlertCircle className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <div className="font-heading text-2xl font-extrabold text-[#0B192C] mt-1.5">
+            {stats.open}
+          </div>
+          <div className="text-[11px] font-medium text-amber-800/80 mt-1">
+            {stats.open === 0 ? 'All customer inquiries resolved' : 'Awaiting CRO response'}
           </div>
         </div>
       </div>
 
+      {/* Main Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form onSubmit={handleSubmit} className="nw-card p-5 sm:p-6 space-y-3.5 self-start">
-          <div className="flex items-center gap-2 font-heading font-bold text-[#0B192C]">
+        {/* Log Customer Feedback Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="nw-card p-5 sm:p-6 space-y-4 self-start shadow-[0_10px_30px_-12px_rgba(15,23,42,0.08)]"
+        >
+          <div className="flex items-center gap-2.5 font-heading font-bold text-[#0B192C]">
             <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
               <MessageSquare className="w-4 h-4" />
             </span>
             <span>Log Customer Feedback</span>
           </div>
 
-          <input
-            type="text"
-            required
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Customer Name"
-            className="nw-input"
-          />
-          <input
-            type="email"
-            required
-            value={customerEmail}
-            onChange={(e) => setCustomerEmail(e.target.value)}
-            placeholder="customer@example.com"
-            className="nw-input"
-          />
-          <input
-            type="text"
-            value={bookingCode}
-            onChange={(e) => setBookingCode(e.target.value)}
-            placeholder="Booking Code (Optional)"
-            className="nw-input"
-          />
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#0B192C] mb-1">
+                Customer Name
+              </label>
+              <input
+                type="text"
+                required
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="e.g. Kasun Perera"
+                className="nw-input"
+              />
+            </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <select
-              value={rating}
-              onChange={(e) => setRating(e.target.value)}
-              className="nw-input bg-white"
-            >
-              <option value="5">5 - Excellent</option>
-              <option value="4">4 - Good</option>
-              <option value="3">3 - Average</option>
-              <option value="2">2 - Poor</option>
-              <option value="1">1 - Critical</option>
-            </select>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="nw-input bg-white"
-            >
-              <option value="SERVICE_QUALITY">Service Quality</option>
-              <option value="FUEL_POS">Fuel POS</option>
-              <option value="BILLING">Billing</option>
-              <option value="WAIT_TIME">Wait Time</option>
-            </select>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B192C] mb-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="customer@example.com"
+                className="nw-input"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#0B192C] mb-1">
+                Booking / Job Reference <span className="text-[#64748B] font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={bookingCode}
+                onChange={(e) => setBookingCode(e.target.value)}
+                placeholder="BKG-XXXX or JOB-XXXX"
+                className="nw-input font-mono text-xs"
+              />
+            </div>
           </div>
 
-          <textarea
-            rows={3}
-            required
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            placeholder="Feedback or inquiry details..."
-            className="nw-input"
-          />
+          {/* Interactive Star Rating Selector */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-[#0B192C]">
+                Experience Rating
+              </label>
+              <span
+                className={
+                  'text-[11px] font-bold px-2 py-0.5 rounded-full border ' +
+                  RATING_LABELS[rating].color
+                }
+              >
+                {rating}/5 - {RATING_LABELS[rating].text}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {[1, 2, 3, 4, 5].map((starVal) => {
+                const active = starVal <= rating;
+                return (
+                  <button
+                    key={starVal}
+                    type="button"
+                    onClick={() => setRating(starVal)}
+                    className={
+                      'py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition cursor-pointer ' +
+                      (active
+                        ? 'bg-amber-50/90 border-amber-300 text-amber-600 shadow-[0_4px_10px_-3px_rgba(245,158,11,0.25)]'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-slate-400 hover:border-amber-200')
+                    }
+                  >
+                    <Star
+                      className={
+                        'w-4 h-4 ' + (active ? 'fill-amber-400 text-amber-400' : 'text-slate-300')
+                      }
+                    />
+                    <span className="text-[10px] font-bold text-[#0B192C]">{starVal}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Category Pills */}
+          <div>
+            <label className="block text-xs font-semibold text-[#0B192C] mb-1.5">
+              Feedback Category
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {CATEGORIES.map(({ value, label, icon: Icon }) => {
+                const active = category === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setCategory(value)}
+                    className={
+                      'px-2.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ' +
+                      (active
+                        ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-[0_4px_12px_-2px_rgba(37,99,235,0.4)]'
+                        : 'bg-[#F8FAFC] text-[#0B192C] border-[#CBD5E1] hover:border-[#2563EB]')
+                    }
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0B192C] mb-1">
+              Comments &amp; Details
+            </label>
+            <textarea
+              rows={3}
+              required
+              value={comments}
+              onChange={(e) => setComments(e.target.value)}
+              placeholder="Write customer feedback or inquiry details..."
+              className="nw-input"
+            />
+          </div>
 
           <button type="submit" disabled={busy} className="nw-btn-primary w-full py-2.5 text-sm">
-            Save Feedback
+            {busy ? 'Saving...' : 'Save Feedback'}
           </button>
         </form>
 
-        <div className="lg:col-span-2 nw-card p-5 sm:p-6 space-y-4">
+        {/* Feedback & Follow-ups Feed */}
+        <div className="lg:col-span-2 nw-card p-5 sm:p-6 space-y-4 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.08)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="font-heading text-base font-bold text-[#0B192C]">
-              Feedback &amp; Follow-ups ({filteredItems.length})
+              Feedback &amp; Follow-ups ({filteredItems.length} / {items.length})
             </h2>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -246,102 +413,184 @@ export const CrmDashboard: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search customer or code..."
+                  placeholder="Search customer, code..."
                   className="nw-input !py-1.5 !pl-8 !text-xs w-44"
                 />
               </div>
 
-              {(['ALL', 'OPEN', 'RESOLVED'] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={
-                    'px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
-                    (statusFilter === st
-                      ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                      : 'bg-[#F8FAFC] text-[#0B192C] border-[#CBD5E1] hover:border-[#2563EB]')
-                  }
-                >
-                  {st}
-                </button>
-              ))}
+              {(['ALL', 'OPEN', 'RESOLVED'] as const).map((st) => {
+                const isActive = statusFilter === st;
+                let activeClass = 'bg-[#2563EB] text-white border-[#2563EB]';
+                if (st === 'OPEN') {
+                  activeClass = 'bg-amber-500 text-white border-amber-500';
+                } else if (st === 'RESOLVED') {
+                  activeClass = 'bg-emerald-600 text-white border-emerald-600';
+                }
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={
+                      'px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ' +
+                      (isActive
+                        ? activeClass
+                        : 'bg-[#F8FAFC] text-[#0B192C] border-[#CBD5E1] hover:border-[#2563EB]')
+                    }
+                  >
+                    {st}
+                  </button>
+                );
+              })}
 
               <button
                 type="button"
                 onClick={loadFeedback}
+                disabled={loading}
                 className="nw-btn-secondary !py-1.5 !px-3 !text-xs"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className={'w-3.5 h-3.5 ' + (loading ? 'animate-spin' : '')} />
                 <span>Refresh</span>
               </button>
             </div>
           </div>
 
           {filteredItems.length === 0 ? (
-            <p className="text-sm text-[#475569] py-4">No matching customer feedback found.</p>
+            <div className="py-12 text-center text-sm text-[#64748B] rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/60">
+              No matching customer feedback found.
+            </div>
           ) : (
-            <div className="space-y-3">
-              {filteredItems.map((fb) => (
-                <div
-                  key={fb.id}
-                  className={
-                    'rounded-2xl border p-4 space-y-2.5 transition ' +
-                    (Number(fb.rating) <= 2
-                      ? 'bg-[#F8FAFC] border-[#2563EB]/50'
-                      : 'bg-white border-[#E2E8F0]')
-                  }
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-bold text-sm text-[#0B192C]">{fb.customerName}</span>
-                      <span className="text-xs text-[#64748B] ml-2">{fb.customerEmail}</span>
-                      {fb.bookingCode && (
-                        <span className="text-xs font-mono text-[#2563EB] ml-2">
-                          #{fb.bookingCode}
+            <div className="space-y-3.5">
+              {filteredItems.map((fb) => {
+                const isResolved = fb.status === 'RESOLVED';
+                const numRating = Number(fb.rating || 5);
+                const isLowRating = numRating <= 2;
+
+                return (
+                  <div
+                    key={fb.id}
+                    className={
+                      'rounded-2xl border p-4 space-y-3 transition-all duration-200 ' +
+                      (isResolved
+                        ? 'border-emerald-200/90 bg-emerald-50/35 shadow-[0_6px_18px_-8px_rgba(5,150,105,0.12)]'
+                        : isLowRating
+                          ? 'border-rose-200 bg-rose-50/45 shadow-[0_6px_18px_-8px_rgba(225,29,72,0.14)]'
+                          : 'border-amber-200/90 bg-amber-50/40 shadow-[0_6px_18px_-8px_rgba(217,119,6,0.12)]')
+                    }
+                  >
+                    {/* Header Row */}
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-[#0B192C]">{fb.customerName}</span>
+                          <span className="text-xs text-[#64748B]">{fb.customerEmail}</span>
+                          {fb.bookingCode && (
+                            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white border border-[#CBD5E1] text-[#2563EB]">
+                              #{fb.bookingCode}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-[11px] font-semibold text-[#475569]">
+                            {formatCategoryLabel(fb.category)}
+                          </span>
+                          {fb.createdAt && (
+                            <span className="text-[11px] text-[#64748B]">
+                              • {new Date(fb.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-xs font-bold">
+                        <span
+                          className={
+                            'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border ' +
+                            (RATING_LABELS[numRating]?.color ??
+                              'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]')
+                          }
+                        >
+                          <Star className="w-3 h-3 fill-current" />
+                          <span>{numRating}/5</span>
                         </span>
+                        <span
+                          className={
+                            'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' +
+                            (isResolved
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : 'bg-amber-100 text-amber-800 border-amber-300')
+                          }
+                        >
+                          {fb.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Customer Comment */}
+                    <p className="text-sm text-[#0F172A] leading-relaxed bg-white/80 rounded-xl px-3.5 py-2.5 border border-slate-200/70">
+                      {fb.comments}
+                    </p>
+
+                    {/* Existing CRO Response */}
+                    {fb.croResponse && (
+                      <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-2.5 text-xs text-[#0B192C]">
+                        <span className="font-bold text-[#2563EB]">CRO Response: </span>
+                        <span>{fb.croResponse}</span>
+                      </div>
+                    )}
+
+                    {/* Quick Reply Templates + Input */}
+                    <div className="space-y-2 pt-0.5">
+                      {!isResolved && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#64748B]">
+                            <Sparkles className="w-3 h-3 text-[#2563EB]" />
+                            Quick reply:
+                          </span>
+                          {QUICK_REPLIES.map((tpl, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setResponses((prev) => ({ ...prev, [fb.id]: tpl }))
+                              }
+                              className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-white border border-[#CBD5E1] text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB] transition cursor-pointer truncate max-w-[210px]"
+                              title={tpl}
+                            >
+                              {tpl}
+                            </button>
+                          ))}
+                        </div>
                       )}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs font-bold">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
-                        {fb.rating}/5
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0B192C] text-white">
-                        {fb.status}
-                      </span>
+
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={responses[fb.id] ?? ''}
+                          onChange={(e) =>
+                            setResponses((prev) => ({ ...prev, [fb.id]: e.target.value }))
+                          }
+                          placeholder={
+                            isResolved
+                              ? 'Add an updated CRO follow-up note...'
+                              : 'Write CRO follow-up response to resolve...'
+                          }
+                          className="nw-input !py-1.5 !text-xs flex-1 bg-white"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy || !(responses[fb.id] ?? '').trim()}
+                          onClick={() => handleRespond(fb.id)}
+                          className="nw-btn-primary !py-1.5 !px-3.5 !text-xs shrink-0"
+                        >
+                          <Send className="w-3 h-3" />
+                          <span>{isResolved ? 'Update' : 'Resolve'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
-
-                  <p className="text-sm text-[#0F172A]">{fb.comments}</p>
-
-                  {fb.croResponse && (
-                    <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-2 text-xs text-[#0B192C]">
-                      <span className="font-bold text-[#2563EB]">CRO Reply:</span> {fb.croResponse}
-                    </div>
-                  )}
-
-                  <div className="flex gap-2 pt-1">
-                    <input
-                      type="text"
-                      value={responses[fb.id] ?? ''}
-                      onChange={(e) =>
-                        setResponses((prev) => ({ ...prev, [fb.id]: e.target.value }))
-                      }
-                      placeholder="Write CRO follow-up response..."
-                      className="nw-input !py-1.5 !text-xs flex-1"
-                    />
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleRespond(fb.id)}
-                      className="nw-btn-primary !py-1.5 !px-3.5 !text-xs"
-                    >
-                      <Send className="w-3 h-3" />
-                      <span>Reply</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

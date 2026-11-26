@@ -26,21 +26,12 @@ const ROLE_HOME: Record<UserRole, string> = {
   CUSTOMER_RELATIONS_OFFICER: '/crm/dashboard',
 };
 
-const QUICK_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@autonexa.lk' },
-  { label: 'Customer', email: 'customer@autonexa.lk' },
-  { label: 'Technician', email: 'tech@autonexa.lk' },
-  { label: 'Fuel POS', email: 'fuel@autonexa.lk' },
-  { label: 'Accounts', email: 'accounts@autonexa.lk' },
-  { label: 'CRM', email: 'crm@autonexa.lk' },
-];
-
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('admin@autonexa.lk');
-  const [password, setPassword] = useState('Admin@1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +145,7 @@ export const LoginPage: React.FC = () => {
               Sign in to your account
             </h1>
             <p className="text-sm text-[#475569] mt-1">
-              Enter your credentials or select a quick demo role below.
+              Enter your station email and password to access your dashboard.
             </p>
           </div>
 
@@ -181,7 +172,7 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="nw-input !pl-10"
-                  placeholder="admin@autonexa.lk"
+                  placeholder="Enter your email"
                 />
               </div>
             </div>
@@ -198,7 +189,7 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="nw-input !pl-10 !pr-10"
-                  placeholder="Enter password"
+                  placeholder="Enter your password"
                 />
                 <button
                   type="button"
@@ -216,40 +207,6 @@ export const LoginPage: React.FC = () => {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-sm p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                Quick Demo Login
-              </span>
-              <span className="text-[11px] font-mono text-[#2563EB] font-semibold">
-                {email}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {QUICK_ACCOUNTS.map((acc) => {
-                const active = email === acc.email;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword('Admin@1234');
-                    }}
-                    className={
-                      'px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
-                      (active
-                        ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-xs'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0B192C] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] hover:text-[#2563EB]')
-                    }
-                  >
-                    {acc.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           <p className="text-center text-xs text-[#475569]">
             New customer?{' '}
