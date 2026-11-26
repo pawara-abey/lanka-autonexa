@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Minus,
   Package,
   PackagePlus,
+  Plus,
   RefreshCw,
   Search,
   Wrench,
@@ -27,19 +29,19 @@ export const InventoryDashboard: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [restockPartId, setRestockPartId] = useState('');
-  const [restockQty, setRestockQty] = useState('10');
+  const [restockQty, setRestockQty] = useState('');
   const [restockRef, setRestockRef] = useState('');
 
   const [issueJobId, setIssueJobId] = useState('');
   const [issuePartId, setIssuePartId] = useState('');
-  const [issueQty, setIssueQty] = useState('1');
+  const [issueQty, setIssueQty] = useState('');
 
   const [partCode, setPartCode] = useState('');
   const [partName, setPartName] = useState('');
   const [category, setCategory] = useState('FILTERS');
-  const [unitPrice, setUnitPrice] = useState('2500');
-  const [stockQty, setStockQty] = useState('20');
-  const [reorderLevel, setReorderLevel] = useState('5');
+  const [unitPrice, setUnitPrice] = useState('');
+  const [stockQty, setStockQty] = useState('');
+  const [reorderLevel, setReorderLevel] = useState('');
   const [supplierName, setSupplierName] = useState('');
 
   const loadAll = useCallback(async () => {
@@ -86,15 +88,51 @@ export const InventoryDashboard: React.FC = () => {
     });
   }, [parts, partSearch, onlyLowStock]);
 
+  const selectedRestockPart = useMemo(
+    () => parts.find((p) => String(p.id) === restockPartId) ?? null,
+    [parts, restockPartId]
+  );
+
   const selectedIssuePart = useMemo(
     () => parts.find((p) => String(p.id) === issuePartId) ?? null,
     [parts, issuePartId]
   );
 
+  const adjustRestockQty = (delta: number) => {
+    const current = parseInt(restockQty, 10) || 0;
+    const next = Math.max(1, current + delta);
+    setRestockQty(String(next));
+  };
+
+  const adjustIssueQty = (delta: number) => {
+    const current = parseInt(issueQty, 10) || 0;
+    const maxAvail = selectedIssuePart ? selectedIssuePart.stockQuantity : Number.MAX_SAFE_INTEGER;
+    const upper = maxAvail > 0 ? maxAvail : Number.MAX_SAFE_INTEGER;
+    const next = Math.min(upper, Math.max(1, current + delta));
+    setIssueQty(String(next));
+  };
+
+  const setExactIssueQty = (val: number) => {
+    if (val <= 0) return;
+    setIssueQty(String(val));
+  };
+
   const issueExceedsStock = useMemo(() => {
     const qty = parseInt(issueQty, 10);
     if (!selectedIssuePart || Number.isNaN(qty) || qty <= 0) return false;
     return qty > selectedIssuePart.stockQuantity;
+  }, [selectedIssuePart, issueQty]);
+
+  const restockPreviewTotal = useMemo(() => {
+    const qty = parseInt(restockQty, 10);
+    if (!selectedRestockPart || Number.isNaN(qty) || qty <= 0) return null;
+    return selectedRestockPart.stockQuantity + qty;
+  }, [selectedRestockPart, restockQty]);
+
+  const issuePreviewTotalCost = useMemo(() => {
+    const qty = parseInt(issueQty, 10);
+    if (!selectedIssuePart || Number.isNaN(qty) || qty <= 0) return null;
+    return selectedIssuePart.unitPrice * qty;
   }, [selectedIssuePart, issueQty]);
 
   const handleRestock = async (e: React.FormEvent) => {
@@ -114,6 +152,7 @@ export const InventoryDashboard: React.FC = () => {
         quantityAdded: qty,
         referenceCode: restockRef.trim() || undefined,
       });
+      setRestockQty('');
       setRestockRef('');
       setSuccessMsg('Restocked ' + updated.name + ' (New stock: ' + updated.stockQuantity + ').');
       await loadAll();
@@ -151,6 +190,7 @@ export const InventoryDashboard: React.FC = () => {
         partId: Number(issuePartId),
         quantityUsed: qty,
       });
+      setIssueQty('');
       setSuccessMsg(
         'Issued ' + issued.quantityUsed + 'x ' + issued.partName + ' to ' + issued.jobNumber + '.'
       );
@@ -187,6 +227,9 @@ export const InventoryDashboard: React.FC = () => {
       });
       setPartCode('');
       setPartName('');
+      setUnitPrice('');
+      setStockQty('');
+      setReorderLevel('');
       setSupplierName('');
       setSuccessMsg('Added new spare part ' + created.partCode + '.');
       await loadAll();
@@ -304,13 +347,20 @@ export const InventoryDashboard: React.FC = () => {
       {/* Restock & Issue to Job Card */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="nw-card p-5 sm:p-6">
-          <div className="flex items-center gap-2.5 mb-4">
-            <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
-              <PackagePlus className="w-4 h-4" />
-            </span>
-            <h2 className="font-heading text-base font-bold text-[#0B192C]">
-              Restock Spare Part
-            </h2>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                <PackagePlus className="w-4 h-4" />
+              </span>
+              <h2 className="font-heading text-base font-bold text-[#0B192C]">
+                Restock Spare Part
+              </h2>
+            </div>
+            {restockPreviewTotal !== null && (
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                New Stock: {restockPreviewTotal}
+              </span>
+            )}
           </div>
 
           <form onSubmit={handleRestock} className="space-y-3.5">
@@ -333,18 +383,52 @@ export const InventoryDashboard: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#0B192C] mb-1.5">
-                  Quantity Added
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  required
-                  value={restockQty}
-                  onChange={(e) => setRestockQty(e.target.value)}
-                  className="nw-input"
-                />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-[#0B192C]">
+                    Quantity Added
+                  </label>
+                  <div className="flex items-center gap-1">
+                    {[1, 5, 10, 25].map((inc) => (
+                      <button
+                        key={inc}
+                        type="button"
+                        onClick={() => adjustRestockQty(inc)}
+                        className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#2563EB] hover:text-white transition cursor-pointer"
+                      >
+                        +{inc}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => adjustRestockQty(-1)}
+                    aria-label="Decrease restock quantity"
+                    className="w-10 h-10 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#2563EB] text-[#0B192C] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={restockQty}
+                    onChange={(e) => setRestockQty(e.target.value)}
+                    placeholder="Enter qty"
+                    className="nw-input text-center font-semibold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustRestockQty(1)}
+                    aria-label="Increase restock quantity"
+                    className="w-10 h-10 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#2563EB] text-[#0B192C] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
+
               <div>
                 <label className="block text-xs font-semibold text-[#0B192C] mb-1.5">
                   GRN / Reference
@@ -366,13 +450,20 @@ export const InventoryDashboard: React.FC = () => {
         </div>
 
         <div className="nw-card p-5 sm:p-6">
-          <div className="flex items-center gap-2.5 mb-4">
-            <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
-              <Wrench className="w-4 h-4" />
-            </span>
-            <h2 className="font-heading text-base font-bold text-[#0B192C]">
-              Issue Part to Service Job Card
-            </h2>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                <Wrench className="w-4 h-4" />
+              </span>
+              <h2 className="font-heading text-base font-bold text-[#0B192C]">
+                Issue Part to Service Job Card
+              </h2>
+            </div>
+            {issuePreviewTotalCost !== null && (
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
+                LKR {issuePreviewTotalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </span>
+            )}
           </div>
 
           <form onSubmit={handleIssuePart} className="space-y-3.5">
@@ -410,18 +501,61 @@ export const InventoryDashboard: React.FC = () => {
                   ))}
                 </select>
               </div>
+
               <div>
-                <label className="block text-xs font-semibold text-[#0B192C] mb-1.5">
-                  Quantity Used
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  required
-                  value={issueQty}
-                  onChange={(e) => setIssueQty(e.target.value)}
-                  className="nw-input"
-                />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-[#0B192C]">
+                    Quantity Used
+                  </label>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 4].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setExactIssueQty(preset)}
+                        className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#2563EB] hover:text-white transition cursor-pointer"
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                    {selectedIssuePart && selectedIssuePart.stockQuantity > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setExactIssueQty(selectedIssuePart.stockQuantity)}
+                        className="px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#F8FAFC] text-[#0B192C] border border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB] transition cursor-pointer"
+                      >
+                        Max
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => adjustIssueQty(-1)}
+                    aria-label="Decrease quantity used"
+                    className="w-10 h-10 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#2563EB] text-[#0B192C] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={issueQty}
+                    onChange={(e) => setIssueQty(e.target.value)}
+                    placeholder="Enter qty"
+                    className="nw-input text-center font-semibold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustIssueQty(1)}
+                    aria-label="Increase quantity used"
+                    className="w-10 h-10 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#2563EB] text-[#0B192C] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
