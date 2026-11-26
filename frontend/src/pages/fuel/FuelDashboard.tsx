@@ -25,8 +25,16 @@ import type {
   RefillItem,
 } from '../../types/fuel';
 
-function escapePdfText(input: string): string {
-  return input.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+function toPdfSafeAscii(input: string): string {
+  return input
+    .replace(/\u2014|\u2013/g, '-')
+    .replace(/\u2018|\u2019/g, "'")
+    .replace(/\u201C|\u201D/g, '"')
+    .replace(/\u2022/g, '*')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
 }
 
 function downloadFuelReceiptPdf(sale: {
@@ -52,43 +60,132 @@ function downloadFuelReceiptPdf(sale: {
   const vehicleStr = sale.vehicleNumber || 'Walk-in / Pump';
   const customerStr = sale.customerName || 'Forecourt Customer';
 
-  const lines = [
-    'LANKA AUTONEXA - FUEL POS RECEIPT',
-    '----------------------------------------',
-    `Receipt No : ${receiptTitle}`,
-    `Date / Time: ${dateStr}`,
-    `Fuel Type  : ${fuelLabel}`,
-    `Volume     : ${litresStr}`,
-    `Unit Rate  : ${rateStr}`,
-    `Payment    : ${paymentStr}`,
-    `Vehicle    : ${vehicleStr}`,
-    `Customer   : ${customerStr}`,
-    '----------------------------------------',
-    `TOTAL PAID : ${totalStr}`,
-    '----------------------------------------',
-    'Thank you for choosing Lanka AutoNexa!',
+  const detailRows: Array<[string, string]> = [
+    ['Receipt Number', receiptTitle],
+    ['Issued Date & Time', dateStr],
+    ['Fuel Grade', fuelLabel],
+    ['Dispensed Volume', litresStr],
+    ['Unit Price', rateStr],
+    ['Payment Method', paymentStr],
+    ['Vehicle Reference', vehicleStr],
+    ['Customer', customerStr],
   ];
 
-  const streamOps: string[] = ['BT', '/F1 11 Tf', '50 760 Td', '16 TL'];
-  lines.forEach((line, idx) => {
-    const safeLine = escapePdfText(line);
-    if (idx === 0) {
-      streamOps.push('/F2 14 Tf');
-      streamOps.push(`(${safeLine}) Tj`);
-      streamOps.push('/F1 11 Tf');
-    } else {
-      streamOps.push(`T* (${safeLine}) Tj`);
-    }
-  });
-  streamOps.push('ET');
+  // US Letter page: 612 x 792 pt (origin bottom-left)
+  const ops: string[] = [];
 
-  const contentStream = streamOps.join('\n');
+  // Top Navy Header Banner (#0B1628 -> RGB 0.043 0.086 0.157)
+  ops.push('0.043 0.086 0.157 rg');
+  ops.push('0 684 612 108 re f');
+
+  // Electric Blue Accent Strip (#2563EB -> RGB 0.145 0.388 0.922)
+  ops.push('0.145 0.388 0.922 rg');
+  ops.push('0 678 612 6 re f');
+
+  // Brand & Document Title in Header
+  ops.push('BT');
+  ops.push('1 1 1 rg');
+  ops.push('/F2 20 Tf');
+  ops.push('48 746 Td');
+  ops.push(`(${toPdfSafeAscii('LANKA AUTONEXA')}) Tj`);
+
+  ops.push('/F1 10 Tf');
+  ops.push('0.749 0.859 0.996 rg');
+  ops.push('0 -18 Td');
+  ops.push(`(${toPdfSafeAscii('Fuel Station Point of Sale - Official Tax / Sales Receipt')}) Tj`);
+
+  ops.push('/F2 11 Tf');
+  ops.push('1 1 1 rg');
+  ops.push('360 18 Td');
+  ops.push(`(${toPdfSafeAscii('OFFICIAL RECEIPT')}) Tj`);
+
+  ops.push('ET');
+
+  // Soft White / Slate Card Container (#F8FAFC -> RGB 0.973 0.980 0.988)
+  ops.push('0.973 0.980 0.988 rg');
+  ops.push('48 310 516 336 re f');
+
+  // Card Border (#CBD5E1 -> RGB 0.796 0.835 0.882)
+  ops.push('0.796 0.835 0.882 RG');
+  ops.push('1 w');
+  ops.push('48 310 516 336 re S');
+
+  // Section Heading inside Card
+  ops.push('BT');
+  ops.push('/F2 11 Tf');
+  ops.push('0.145 0.388 0.922 rg');
+  ops.push('68 618 Td');
+  ops.push(`(${toPdfSafeAscii('TRANSACTION SUMMARY')}) Tj`);
+  ops.push('ET');
+
+  // Divider line under section heading
+  ops.push('0.886 0.910 0.941 RG');
+  ops.push('0.75 w');
+  ops.push('68 606 m 544 606 l S');
+
+  // Key-Value Rows
+  let currentY = 582;
+  detailRows.forEach(([label, value], index) => {
+    if (index > 0 && index % 2 === 1) {
+      ops.push('0.945 0.961 0.976 rg');
+      ops.push(`64 ${currentY - 5} 484 22 re f`);
+    }
+
+    ops.push('BT');
+    ops.push('/F1 10.5 Tf');
+    ops.push('0.278 0.333 0.412 rg');
+    ops.push(`72 ${currentY} Td`);
+    ops.push(`(${toPdfSafeAscii(label)}) Tj`);
+    ops.push('ET');
+
+    ops.push('BT');
+    ops.push('/F2 10.5 Tf');
+    ops.push('0.059 0.090 0.165 rg');
+    ops.push(`255 ${currentY} Td`);
+    ops.push(`(${toPdfSafeAscii(value)}) Tj`);
+    ops.push('ET');
+
+    currentY -= 28;
+  });
+
+  // Total Highlight Box (#0B1628 fill with #2563EB left accent bar)
+  ops.push('0.043 0.086 0.157 rg');
+  ops.push('68 332 476 46 re f');
+
+  ops.push('0.145 0.388 0.922 rg');
+  ops.push('68 332 6 46 re f');
+
+  ops.push('BT');
+  ops.push('/F2 11 Tf');
+  ops.push('0.749 0.859 0.996 rg');
+  ops.push('88 351 Td');
+  ops.push(`(${toPdfSafeAscii('TOTAL AMOUNT PAID')}) Tj`);
+  ops.push('ET');
+
+  ops.push('BT');
+  ops.push('/F2 14 Tf');
+  ops.push('1 1 1 rg');
+  ops.push('360 350 Td');
+  ops.push(`(${toPdfSafeAscii(totalStr)}) Tj`);
+  ops.push('ET');
+
+  // Footer Note
+  ops.push('BT');
+  ops.push('/F1 9.5 Tf');
+  ops.push('0.392 0.455 0.545 rg');
+  ops.push('48 278 Td');
+  ops.push(`(${toPdfSafeAscii('Thank you for refueling with Lanka AutoNexa. Please retain this receipt for your records.')}) Tj`);
+  ops.push('0 -15 Td');
+  ops.push(`(${toPdfSafeAscii('Computer-generated POS receipt - No signature required.')}) Tj`);
+  ops.push('ET');
+
+  const contentStream = ops.join('\n');
   const objects = [
     '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
     '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
     '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
-    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n',
-    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>\nendobj\n',
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
     `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`,
   ];
 
@@ -110,7 +207,7 @@ function downloadFuelReceiptPdf(sale: {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `Fuel-Receipt-${receiptTitle.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
+  link.download = `Lanka-AutoNexa-Receipt-${receiptTitle.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -137,7 +234,7 @@ function printFuelReceipt(sale: {
   const rateStr = `LKR ${Number(sale.unitPrice ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / L`;
   const totalStr = `LKR ${Number(sale.totalAmount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  const printWin = window.open('', '_blank', 'width=440,height=640');
+  const printWin = window.open('', '_blank', 'width=520,height=720');
   if (!printWin) {
     window.print();
     return;
@@ -147,32 +244,136 @@ function printFuelReceipt(sale: {
     <!doctype html>
     <html>
       <head>
+        <meta charset="utf-8" />
         <title>Receipt - ${receiptTitle}</title>
         <style>
-          body { font-family: 'Courier New', monospace; padding: 24px; color: #0B192C; max-width: 360px; margin: 0 auto; }
-          h2 { margin: 0 0 4px; font-size: 16px; text-align: center; }
-          .sub { font-size: 11px; color: #475569; text-align: center; margin-bottom: 14px; }
-          hr { border: none; border-top: 1px dashed #94A3B8; margin: 12px 0; }
-          .row { display: flex; justify-content: space-between; font-size: 12px; margin: 6px 0; gap: 8px; }
-          .total { font-size: 15px; font-weight: 700; }
-          .foot { margin-top: 16px; font-size: 11px; text-align: center; color: #475569; }
+          * { box-sizing: border-box; }
+          body {
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            background: #F8FAFC;
+            color: #0F172A;
+            margin: 0;
+            padding: 28px 18px;
+          }
+          .sheet {
+            max-width: 440px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(11, 22, 40, 0.08);
+          }
+          .header {
+            background: #0B1628;
+            color: #FFFFFF;
+            padding: 20px 24px;
+            border-bottom: 4px solid #2563EB;
+          }
+          .brand {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+          }
+          .subtitle {
+            font-size: 12px;
+            color: #BFDBFE;
+            margin-top: 3px;
+          }
+          .body {
+            padding: 22px 24px;
+          }
+          .meta-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #475569;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 14px;
+          }
+          .meta-top strong {
+            color: #0F172A;
+          }
+          .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+          }
+          .row:nth-child(even) {
+            background: #F8FAFC;
+          }
+          .row span {
+            color: #475569;
+          }
+          .row strong {
+            color: #0F172A;
+            font-weight: 600;
+          }
+          .total-box {
+            margin-top: 18px;
+            background: #0B1628;
+            color: #FFFFFF;
+            border-left: 5px solid #2563EB;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          .total-box span {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #BFDBFE;
+          }
+          .total-box strong {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFFFFF;
+          }
+          .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #64748B;
+            margin-top: 18px;
+            line-height: 1.5;
+          }
+          @media print {
+            body { background: #FFFFFF; padding: 0; }
+            .sheet { box-shadow: none; border: 1px solid #CBD5E1; max-width: 100%; }
+          }
         </style>
       </head>
       <body>
-        <h2>LANKA AUTONEXA</h2>
-        <div class="sub">Fuel Station POS Receipt</div>
-        <hr />
-        <div class="row"><span>Receipt No:</span><strong>${receiptTitle}</strong></div>
-        <div class="row"><span>Date/Time:</span><span>${dateStr}</span></div>
-        <div class="row"><span>Fuel:</span><strong>${fuelLabel}</strong></div>
-        <div class="row"><span>Volume:</span><strong>${litresStr}</strong></div>
-        <div class="row"><span>Unit Price:</span><span>${rateStr}</span></div>
-        <div class="row"><span>Payment:</span><span>${sale.paymentMethod || 'CASH'}</span></div>
-        ${sale.vehicleNumber ? `<div class="row"><span>Vehicle:</span><span>${sale.vehicleNumber}</span></div>` : ''}
-        <hr />
-        <div class="row total"><span>TOTAL</span><span>${totalStr}</span></div>
-        <hr />
-        <div class="foot">Thank you for visiting Lanka AutoNexa!</div>
+        <div class="sheet">
+          <div class="header">
+            <div class="brand">LANKA AUTONEXA</div>
+            <div class="subtitle">Fuel Station POS - Official Sales Receipt</div>
+          </div>
+          <div class="body">
+            <div class="meta-top">
+              <div>Receipt: <strong>${receiptTitle}</strong></div>
+              <div>${dateStr}</div>
+            </div>
+            <div class="row"><span>Fuel Grade</span><strong>${fuelLabel}</strong></div>
+            <div class="row"><span>Dispensed Volume</span><strong>${litresStr}</strong></div>
+            <div class="row"><span>Unit Price</span><strong>${rateStr}</strong></div>
+            <div class="row"><span>Payment Method</span><strong>${sale.paymentMethod || 'CASH'}</strong></div>
+            ${sale.vehicleNumber ? `<div class="row"><span>Vehicle No.</span><strong>${sale.vehicleNumber}</strong></div>` : ''}
+            <div class="total-box">
+              <span>TOTAL PAID</span>
+              <strong>${totalStr}</strong>
+            </div>
+            <div class="footer">
+              Thank you for choosing Lanka AutoNexa.<br />
+              Please keep this receipt for your records.
+            </div>
+          </div>
+        </div>
       </body>
     </html>
   `);
