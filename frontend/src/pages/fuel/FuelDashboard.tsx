@@ -316,7 +316,7 @@ export const FuelDashboard: React.FC = () => {
                 className={
                   'rounded-2xl border p-4 transition ' +
                   (ft.lowStock
-                    ? 'border-[#2563EB] bg-[#EFF6FF]/60'
+                    ? 'border-2 border-red-500 ring-2 ring-red-500/30 bg-red-50/70'
                     : 'border-[#E2E8F0] bg-[#F8FAFC]')
                 }
               >
@@ -325,7 +325,7 @@ export const FuelDashboard: React.FC = () => {
                     {ft.code}
                   </span>
                   {ft.lowStock && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0B192C] text-white">
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white">
                       LOW STOCK
                     </span>
                   )}
@@ -342,7 +342,7 @@ export const FuelDashboard: React.FC = () => {
                 </div>
                 <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2.5">
                   <div
-                    className={ft.lowStock ? 'h-full bg-[#0B192C]' : 'h-full bg-[#2563EB]'}
+                    className={ft.lowStock ? 'h-full bg-red-600' : 'h-full bg-[#2563EB]'}
                     style={{ width: String(pct) + '%' }}
                   />
                 </div>
