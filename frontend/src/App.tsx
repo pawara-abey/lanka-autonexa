@@ -1,6 +1,6 @@
-import { ThemeProvider } from './contexts/ThemeContext';
+﻿import { ThemeProvider } from './contexts/ThemeContext';
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
@@ -18,7 +18,7 @@ import { CrmDashboard } from './pages/crm/CrmDashboard';
 export const App: React.FC = () => {
   return (
     <ThemeProvider><AuthProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -85,7 +85,7 @@ export const App: React.FC = () => {
           <Route path="/home" element={<HomePage />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </AuthProvider>
   </ThemeProvider>
   );
